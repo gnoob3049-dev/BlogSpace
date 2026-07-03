@@ -17,6 +17,8 @@ export type PostAuthor = {
   name: string
   avatarUrl: string | null
   bio?: string | null
+  followerCount?: number
+  following?: boolean
 }
 
 export type Post = {
@@ -29,9 +31,10 @@ export type Post = {
   createdAt: string
   updatedAt: string
   author: PostAuthor
-  _count?: { comments: number; likes?: number }
+  _count?: { comments: number; likes?: number; bookmarks?: number }
   likeCount?: number
   liked?: boolean
+  bookmarked?: boolean
 }
 
 export type PostWithComments = Post & {
@@ -98,6 +101,24 @@ export const api = {
     req<{ liked: boolean; count: number }>(`/api/posts/${id}/like`, { method: 'POST' }),
   relatedPosts: (id: string) =>
     req<{ posts: Post[] }>(`/api/posts/${id}/related`),
+
+  // BOOKMARKS
+  toggleBookmark: (id: string) =>
+    req<{ bookmarked: boolean }>(`/api/posts/${id}/bookmark`, { method: 'POST' }),
+  listBookmarks: (params: { page?: number; limit?: number } = {}) => {
+    const q = new URLSearchParams()
+    if (params.page) q.set('page', String(params.page))
+    if (params.limit) q.set('limit', String(params.limit))
+    return req<{ posts: Post[]; total: number; page: number; limit: number; hasMore: boolean }>(
+      `/api/bookmarks?${q.toString()}`,
+    )
+  },
+
+  // FOLLOWS
+  toggleFollow: (userId: string) =>
+    req<{ following: boolean; followers: number }>(`/api/users/${userId}/follow`, { method: 'POST' }),
+  listFollowing: () =>
+    req<{ authors: Array<SessionUser & { _count: { posts: number; followers: number } }> }>(`/api/users/me/following`),
 
   // COMMENTS
   addComment: (body: { postId: string; text: string }) =>

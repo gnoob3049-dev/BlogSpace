@@ -8,7 +8,8 @@ import { FlapButton } from '@/components/solari/FlapButton'
 import { FlapText, FlapScramble } from '@/components/solari/FlapText'
 import { PostCard } from '@/components/solari/PostCard'
 import { DigitCounter } from '@/components/solari/DigitCounter'
-import { ArrowLeft } from 'lucide-react'
+import { FollowButton } from '@/components/solari/FollowButton'
+import { ArrowLeft, Users } from 'lucide-react'
 import { dateLong } from '@/lib/format'
 
 export function AuthorProfileView({ id }: { id: string }) {
@@ -98,7 +99,12 @@ export function AuthorProfileView({ id }: { id: string }) {
           <div className="flex items-center justify-center gap-8 mt-2">
             <div className="flex flex-col items-center gap-1.5">
               <span className="text-[0.6rem] tracking-[0.25em] text-amber-dim uppercase">Posts</span>
-              <DigitCounter value={posts.length} length={2} />
+              <DigitCounter value={(author as SessionUser & { postCount?: number }).postCount ?? posts.length} length={2} />
+            </div>
+            <div className="w-px h-10 bg-[#333]" />
+            <div className="flex flex-col items-center gap-1.5">
+              <span className="text-[0.6rem] tracking-[0.25em] text-amber-dim uppercase">Followers</span>
+              <DigitCounter value={(author as SessionUser & { followerCount?: number }).followerCount ?? 0} length={2} />
             </div>
             <div className="w-px h-10 bg-[#333]" />
             <div className="flex flex-col items-center gap-1.5">
@@ -107,6 +113,16 @@ export function AuthorProfileView({ id }: { id: string }) {
                 {author.role.toUpperCase()}
               </span>
             </div>
+          </div>
+
+          {/* Follow button */}
+          <div className="mt-4">
+            <FollowButton
+              authorId={author.id}
+              initialFollowing={!!(author as SessionUser & { following?: boolean }).following}
+              initialFollowers={(author as SessionUser & { followerCount?: number }).followerCount ?? 0}
+              authorName={author.name}
+            />
           </div>
         </div>
       </DisplayPanel>

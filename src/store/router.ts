@@ -15,6 +15,7 @@ import { create } from 'zustand'
  *   { name: 'register' }
  *   { name: 'admin' }
  *   { name: 'profile' }   // current user profile edit
+ *   { name: 'bookmarks' } // saved reading list
  */
 export type Route =
   | { name: 'home' }
@@ -26,6 +27,7 @@ export type Route =
   | { name: 'register' }
   | { name: 'admin' }
   | { name: 'profile' }
+  | { name: 'bookmarks' }
 
 type RouterState = {
   route: Route

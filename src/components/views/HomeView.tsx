@@ -171,7 +171,7 @@ export function HomeView() {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {posts.map((p, i) => (
-                <PostCard key={p.id} post={p} index={i} />
+                <PostCard key={p.id} post={p} index={i} searchQuery={search} />
               ))}
             </div>
 
@@ -181,6 +181,7 @@ export function HomeView() {
                 <FlapButton
                   size="lg"
                   variant="accent"
+                  className="flap-press"
                   onClick={() => loadPosts(page + 1)}
                   disabled={loadingMore}
                 >

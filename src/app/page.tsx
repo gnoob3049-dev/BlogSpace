@@ -15,6 +15,7 @@ import { LoginView } from '@/components/views/LoginView'
 import { RegisterView } from '@/components/views/RegisterView'
 import { AdminDashboardView } from '@/components/views/AdminDashboardView'
 import { ProfileView } from '@/components/views/ProfileView'
+import { BookmarksView } from '@/components/views/BookmarksView'
 
 export default function Home() {
   const { route } = useRouter()
@@ -29,7 +30,7 @@ export default function Home() {
   useEffect(() => {
     if (!hydrated) return
     const user = useAuth.getState().user
-    if ((route.name === 'write' || route.name === 'admin' || route.name === 'profile') && !user) {
+    if ((route.name === 'write' || route.name === 'admin' || route.name === 'profile' || route.name === 'bookmarks') && !user) {
       useRouter.getState().navigate({ name: 'login' })
     }
   }, [route, hydrated])
@@ -37,6 +38,8 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
       <BoardingTransition />
+      {/* Film grain noise overlay for analog texture */}
+      <div className="noise-overlay" />
       {/* Ambient full-page glow */}
       <div
         className="pointer-events-none fixed inset-0 z-0"
@@ -79,6 +82,8 @@ function RouteView({ route }: { route: Route }) {
       return <AdminDashboardView />
     case 'profile':
       return <ProfileView />
+    case 'bookmarks':
+      return <BookmarksView />
     default:
       return <HomeView />
   }

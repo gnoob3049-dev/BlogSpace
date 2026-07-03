@@ -4,11 +4,12 @@ import { useRouter } from '@/store/router'
 import type { Post } from '@/lib/api/client'
 import { DisplayPanel, StatusDot } from '@/components/solari/DisplayPanel'
 import { LikeButton } from '@/components/solari/LikeButton'
+import { BookmarkButton } from '@/components/solari/BookmarkButton'
 import { MessageSquare, Clock, BookOpen } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { readingTime } from '@/lib/format'
 
-export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
+export function PostCard({ post, index = 0, searchQuery = '' }: { post: Post; index?: number; searchQuery?: string }) {
   const { navigate } = useRouter()
   const date = new Date(post.createdAt)
   const timeStr = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
@@ -53,7 +54,7 @@ export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
 
       <div className="flex flex-col flex-1 p-4 gap-3">
         <h3 className="display-text text-base leading-snug line-clamp-2 group-hover:text-[#f5c265]">
-          {post.title}
+          <HighlightedText text={post.title} query={searchQuery} />
         </h3>
 
         <p className="text-[#8a6a28] text-xs leading-relaxed line-clamp-3 flex-1">
@@ -105,6 +106,9 @@ export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
             <span onClick={(e) => e.stopPropagation()}>
               <LikeButton postId={post.id} initialLiked={!!post.liked} initialCount={likeCount} />
             </span>
+            <span onClick={(e) => e.stopPropagation()}>
+              <BookmarkButton postId={post.id} initialBookmarked={!!post.bookmarked} />
+            </span>
           </div>
         </div>
       </div>
@@ -148,4 +152,34 @@ export function BoardRowLabel({
       <div className="flex-1 groove-divider" />
     </div>
   )
+}
+
+/** Highlights matching search query text in amber-bright with a subtle background. */
+function HighlightedText({ text, query }: { text: string; query: string }) {
+  if (!query || !query.trim()) return <>{text}</>
+  const q = query.trim()
+  const lower = text.toLowerCase()
+  const ql = q.toLowerCase()
+  const parts: React.ReactNode[] = []
+  let i = 0
+  let key = 0
+  while (i < text.length) {
+    const idx = lower.indexOf(ql, i)
+    if (idx === -1) {
+      parts.push(text.slice(i))
+      break
+    }
+    if (idx > i) parts.push(text.slice(i, idx))
+    parts.push(
+      <mark
+        key={key++}
+        className="bg-[rgba(232,168,64,0.25)] text-[#f5c265] text-amber-glow rounded-sm px-0.5"
+        style={{ boxShadow: 'inset 0 0 0 1px rgba(232,168,64,0.3)' }}
+      >
+        {text.slice(idx, idx + q.length)}
+      </mark>,
+    )
+    i = idx + q.length
+  }
+  return <>{parts}</>
 }

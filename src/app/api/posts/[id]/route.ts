@@ -17,26 +17,50 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
   const post = await db.post.findUnique({
     where: { id },
     include: {
-      author: { select: { id: true, name: true, avatarUrl: true, bio: true, createdAt: true } },
+      author: {
+        select: {
+          id: true,
+          name: true,
+          avatarUrl: true,
+          bio: true,
+          createdAt: true,
+          _count: { select: { posts: true, followers: true } },
+          ...(session
+            ? { followers: { where: { followerId: session.id }, select: { id: true } } }
+            : {}),
+        },
+      },
       comments: {
         orderBy: { createdAt: 'desc' },
         include: {
           author: { select: { id: true, name: true, avatarUrl: true } },
         },
       },
-      _count: { select: { comments: true, likes: true } },
-      ...(session ? { likes: { where: { userId: session.id }, select: { id: true } } } : {}),
+      _count: { select: { comments: true, likes: true, bookmarks: true } },
+      ...(session
+        ? {
+            likes: { where: { userId: session.id }, select: { id: true } },
+            bookmarks: { where: { userId: session.id }, select: { id: true } },
+          }
+        : {}),
     },
   })
   if (!post) {
     return NextResponse.json({ error: 'Post not found' }, { status: 404 })
   }
-  const { likes, ...rest } = post
+  const { likes, bookmarks, ...rest } = post
+  const { followers, ...author } = rest.author
   return NextResponse.json({
     post: {
       ...rest,
+      author: {
+        ...author,
+        followerCount: author._count.followers,
+        following: followers ? followers.length > 0 : false,
+      },
       likeCount: rest._count.likes,
       liked: likes ? likes.length > 0 : false,
+      bookmarked: bookmarks ? bookmarks.length > 0 : false,
     },
   })
 }

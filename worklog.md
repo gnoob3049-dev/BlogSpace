@@ -270,3 +270,94 @@ Unresolved issues / risks:
   bookmarks/saved-reading-list, author follow/subscribe, dark/light
   toggle (currently dark-only by design), email notifications on
   comment replies, and a search results page with highlighted matches.
+
+---
+
+Task ID: 11 (cron review round 4)
+Agent: main (Z.ai Code) — webDevReview cron
+Task: QA the existing platform, then add features + styling polish per the
+"improve styling / add more features" mandate.
+
+Work Log:
+- Reviewed worklog (rounds 1-3 complete; platform stable, 0 errors).
+- QA via agent-browser: home (sort, featured board, ticker), post detail
+  (share, endorse, related, reading progress). Result: 0 errors.
+- NEW FEATURE — Post Bookmarks / Saved Reading List:
+  - Added `Bookmark` Prisma model (postId + userId, unique pair).
+  - `POST /api/posts/[id]/bookmark` toggle endpoint (auth required).
+  - `GET /api/bookmarks` paginated list of current user's bookmarks.
+  - Updated `GET /api/posts` + `GET /api/posts/[id]` to return
+    `bookmarked` (per current session).
+  - `BookmarkButton` component (optimistic toggle, bookmark/check icon,
+    prompts login if anonymous, toast confirmation).
+  - Bookmark buttons on every PostCard footer + in the endorsement bar
+    on detail pages (size "md" with SAVE/SAVED label).
+  - New `BookmarksView` page — "SAVED DEPARTURES" hero with digit-
+    housing count, empty state, grid of bookmarked posts, load more.
+  - New `bookmarks` route in router + nav "SAVED" button in header
+    (visible when logged in) + route guard.
+- NEW FEATURE — Author Follow / Subscribe:
+  - Added `Follow` Prisma model (followerId + followingId, unique pair,
+    self-referential User relations "Follower" / "Following").
+  - `POST /api/users/[id]/follow` toggle endpoint (auth required,
+    cannot follow self).
+  - `GET /api/users/me/following` list of followed authors.
+  - Updated `GET /api/posts/author/[userId]` to return followerCount,
+    followingCount, postCount, and `following` (per session).
+  - Updated `GET /api/posts/[id]` author to include followerCount +
+    `following`.
+  - `FollowButton` component (optimistic toggle, FOLLOW/FOLLOWING
+    states, shows follower count, hidden on own profile, prompts login).
+  - Follow button on post detail (next to author) + author profile page.
+  - Author profile now shows Posts + Followers + Role stat blocks with
+    digit-housing counters.
+- NEW FEATURE — Search Results Highlighting:
+  - `HighlightedText` helper in PostCard splits text by query and wraps
+    matches in `<mark>` with amber background + glow.
+  - HomeView passes `searchQuery` to each PostCard so titles highlight
+    matching terms in real time.
+- STYLING POLISH:
+  - Film grain noise overlay (`.noise-overlay`) — SVG fractal noise at
+    3.5% opacity with overlay blend mode, fixed full-page. Adds analog
+    texture.
+  - Vintage badge avatar frames (`.badge-avatar`) — 2px amber border,
+    double inset shadow, diagonal amber sheen gradient, sepia filter.
+  - Flip-clock footer — train icon + "EST. 2024" in flip-digit housing.
+  - LOAD MORE mechanical flap-press animation (`.flap-press` —
+    translateY + rotateX keyframe on active).
+- Fixed Prisma client cache by restarting dev server after schema
+  changes (Bookmark + Follow models).
+
+Verification (agent-browser):
+- Bookmark: opened post → clicked Bookmark → "Saved to reading list"
+  toast, button changed to "Remove bookmark" ✓
+- Bookmarks page: "SAVED" nav → "SAVED DEPARTURES" page shows 1
+  bookmarked post ✓
+- Follow: clicked FOLLOW next to author → "Following Hideo Tanaka"
+  toast, button changed to FOLLOWING ✓
+- Search highlight: searched "coffee" → "Coffee" wrapped in <mark>
+  with amber background ✓
+- Noise overlay, flip-clock footer digit, footer train icon all
+  present ✓
+- VLM re-rated visual polish 8/10, confirmed bookmark/save icons on
+  cards + SAVED nav item ✓
+- 0 console/runtime errors ✓
+- Lint: 0 errors, 10 cosmetic unused-eslint-disable warnings ✓
+
+Stage Summary:
+- Platform now has: post bookmarks with dedicated saved-reading-list
+  page, author follow/subscribe with follower counts, search result
+  highlighting, film grain noise texture, vintage badge avatar frames,
+  flip-clock footer, and mechanical flap-press on LOAD MORE.
+- All prior features remain functional (sorting, likes, comment edit,
+  share, reading progress, related posts, featured board, live clock,
+  markdown toolbar, CRT scanlines, category accents, ticker, boarding
+  transition, admin dashboard, profiles).
+- Dev server stable. VLM rating: 8/10.
+
+Unresolved issues / risks:
+- None blocking.
+- Recommended next phase: cover-image upload (file-based, not just URL),
+  email notifications on comment replies, dark/light toggle, author
+  dashboard (stats on likes/bookmarks/followers received), tag-based
+  filtering beyond categories, and a "recently viewed" history trail.

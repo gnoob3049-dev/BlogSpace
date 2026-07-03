@@ -38,14 +38,20 @@ export async function GET(req: NextRequest) {
         include: {
           author: { select: { id: true, name: true, avatarUrl: true, bio: true } },
           _count: { select: { comments: true, likes: true } },
-          ...(session ? { likes: { where: { userId: session.id }, select: { id: true } } } : {}),
+          ...(session
+            ? {
+                likes: { where: { userId: session.id }, select: { id: true } },
+                bookmarks: { where: { userId: session.id }, select: { id: true } },
+              }
+            : {}),
         },
       }),
     ])
-    const shaped = posts.map(({ likes, ...p }) => ({
+    const shaped = posts.map(({ likes, bookmarks, ...p }) => ({
       ...p,
       likeCount: p._count.likes,
       liked: likes ? likes.length > 0 : false,
+      bookmarked: bookmarks ? bookmarks.length > 0 : false,
     }))
     return NextResponse.json({ posts: shaped, total, page, limit, hasMore: page * limit < total })
   }
@@ -56,7 +62,12 @@ export async function GET(req: NextRequest) {
     include: {
       author: { select: { id: true, name: true, avatarUrl: true, bio: true } },
       _count: { select: { comments: true, likes: true } },
-      ...(session ? { likes: { where: { userId: session.id }, select: { id: true } } } : {}),
+      ...(session
+        ? {
+            likes: { where: { userId: session.id }, select: { id: true } },
+            bookmarks: { where: { userId: session.id }, select: { id: true } },
+          }
+        : {}),
     },
   })
 
@@ -73,10 +84,11 @@ export async function GET(req: NextRequest) {
 
   const total = sorted.length
   const paged = sorted.slice((page - 1) * limit, page * limit)
-  const shaped = paged.map(({ likes, ...p }) => ({
+  const shaped = paged.map(({ likes, bookmarks, ...p }) => ({
     ...p,
     likeCount: p._count.likes,
     liked: likes ? likes.length > 0 : false,
+    bookmarked: bookmarks ? bookmarks.length > 0 : false,
   }))
 
   return NextResponse.json({ posts: shaped, total, page, limit, hasMore: page * limit < total })

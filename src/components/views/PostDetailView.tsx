@@ -12,6 +12,8 @@ import { FlapText, FlapScramble } from '@/components/solari/FlapText'
 import { SolariInput, SolariTextarea, SolariLabel } from '@/components/solari/Inputs'
 import { LikeButton } from '@/components/solari/LikeButton'
 import { ShareButton } from '@/components/solari/ShareButton'
+import { BookmarkButton } from '@/components/solari/BookmarkButton'
+import { FollowButton } from '@/components/solari/FollowButton'
 import { ReadingProgress } from '@/components/solari/ReadingProgress'
 import { RelatedPosts } from '@/components/solari/RelatedPosts'
 import { toast } from 'sonner'
@@ -155,23 +157,33 @@ export function PostDetailView({ id }: { id: string }) {
 
           {/* Author + meta row */}
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <button
-              onClick={() => navigate({ name: 'author', id: post.author.id })}
-              className="flex items-center gap-3 hover:opacity-80 transition-opacity"
-            >
-              {post.author.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={post.author.avatarUrl} alt={post.author.name} className="w-10 h-10 solari-avatar object-cover" />
-              ) : (
-                <span className="w-10 h-10 digit-housing flex items-center justify-center text-[#e8a840]">
-                  {post.author.name.slice(0, 1).toUpperCase()}
-                </span>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => navigate({ name: 'author', id: post.author.id })}
+                className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+              >
+                {post.author.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={post.author.avatarUrl} alt={post.author.name} className="w-10 h-10 solari-avatar object-cover" />
+                ) : (
+                  <span className="w-10 h-10 digit-housing flex items-center justify-center text-[#e8a840]">
+                    {post.author.name.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <div className="flex flex-col items-start">
+                  <span className="text-[0.6rem] text-amber-dim tracking-[0.2em] uppercase">Conductor</span>
+                  <span className="text-sm text-[#e8a840]">{post.author.name}</span>
+                </div>
+              </button>
+              {user && user.id !== post.author.id && (
+                <FollowButton
+                  authorId={post.author.id}
+                  initialFollowing={!!post.author.following}
+                  initialFollowers={post.author.followerCount ?? 0}
+                  authorName={post.author.name}
+                />
               )}
-              <div className="flex flex-col items-start">
-                <span className="text-[0.6rem] text-amber-dim tracking-[0.2em] uppercase">Conductor</span>
-                <span className="text-sm text-[#e8a840]">{post.author.name}</span>
-              </div>
-            </button>
+            </div>
 
             <div className="flex items-center gap-4 text-[0.65rem] text-amber-dim tracking-wider">
               <span className="inline-flex items-center gap-1.5">
@@ -210,6 +222,8 @@ export function PostDetailView({ id }: { id: string }) {
         </div>
         <div className="flex items-center gap-4">
           <ShareButton postId={post.id} />
+          <div className="h-6 w-px bg-[#333]" />
+          <BookmarkButton postId={post.id} initialBookmarked={!!post.bookmarked} size="md" />
           <div className="h-6 w-px bg-[#333]" />
           <div className="flex items-center gap-2 text-[0.7rem] text-amber-dim tracking-widest uppercase">
             <MessageSquare className="w-3.5 h-3.5" />
