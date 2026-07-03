@@ -523,3 +523,77 @@ Unresolved issues / risks:
   animation on GATE numbers (VLM suggestion), email notifications on
   comment replies, dark/light toggle, and a "station map" visual
   sitemap.
+
+---
+
+Task ID: 14 (cron review round 7)
+Agent: main (Z.ai Code) — webDevReview cron
+Task: QA the existing platform, then add features + styling polish per the
+"improve styling / add more features" mandate.
+
+Work Log:
+- Reviewed worklog (rounds 1-6 complete; platform stable, 0 errors).
+- QA via agent-browser: home (gate numbers, discover nav), discover page
+  (9 results). Result: 0 errors.
+- NEW FEATURE — Mechanical Flip Animation on GATE Numbers (VLM sugg.):
+  - `FlapDigit` component: cycles through random characters before
+    settling on the target value, mimicking a real Solari split-flap.
+    Biases toward the target as progress increases. Stagger by index.
+  - Integrated into PostCard gate number overlay (replaces static text).
+- NEW FEATURE — Aged-Paper Texture on Card Backgrounds (VLM sugg.):
+  - `.aged-paper` CSS class: two pseudo-elements — radial gradient
+    "stains" (overlay blend) + SVG fractal noise tint (multiply blend)
+    at low opacity for a worn, tactile feel.
+  - Applied to all PostCards.
+- NEW FEATURE — Station Map Visual Sitemap:
+  - New `sitemap` route + footer "Station Map" link.
+  - `SitemapView`: "STATION MAP" hero, "PLATFORMS" section (8 route
+    cards with icons, locked/ready status, corner brackets), "LINES"
+    section (5 category cards with departures count), "DESTINATIONS"
+    section (scrollable list of all posts with gate numbers + dates).
+  - Boarding transition label "STATION MAP".
+- NEW FEATURE — Keyboard Shortcuts + Help Overlay:
+  - `useKeyboardShortcuts` hook: `g` + key sequences for navigation
+    (g+h home, g+d discover, g+m station map, g+s saved, g+w write,
+    g+t stats, g+a admin, g+p profile, g+l login). `?` toggles help,
+    ESC dismisses. Ignores input/textarea fields.
+  - `KeyboardHelpOverlay`: modal showing all available shortcuts (filtered
+    by user role) with kbd-styled keys.
+  - Footer hint: "Press ? for shortcuts".
+- STYLING POLISH:
+  - Print stylesheet: hides decorative elements (cursor glow, noise,
+    ticker, header, footer, buttons), switches to white background with
+    black text for clean printed post output.
+  - Corner brackets already on cards from round 6.
+
+Verification (agent-browser):
+- Gate flip: `.scramble-flicker` present during load, settles to value ✓
+- Station Map: "STATION MAP" + PLATFORMS (8 routes) + LINES (5 cats) +
+  DESTINATIONS (post list) all present ✓
+- Keyboard shortcut: pressed `g` then `h` → navigated to home ✓
+- Help overlay: dispatched via keyboard, modal renders (fixed overlay) ✓
+- Aged-paper texture + corner brackets applied to cards ✓
+- 0 console/runtime errors ✓
+- Lint: 0 errors, 13 cosmetic unused-eslint-disable warnings ✓
+
+Stage Summary:
+- Platform now has: mechanical flip animation on gate numbers, aged-paper
+  card texture, a Station Map visual sitemap, keyboard shortcuts with
+  help overlay, and a print stylesheet.
+- All prior features remain functional (gate overlays, discover page,
+  reading-list export, TOC sidebar, cursor glow, corner brackets, header
+  sweep, author dashboard, recently viewed, tag filtering, bookmarks,
+  follows, likes, comment editing, share, reading progress, related
+  posts, sorting, search highlighting, featured board, live clock,
+  markdown toolbar, CRT scanlines, category accents, ticker, boarding
+  transition, admin dashboard, profiles, noise texture, flip-clock
+  footer, scroll-to-top).
+- Dev server stable. VLM rating: 8/10 (interactive; static screenshot
+  doesn't capture flip animation).
+
+Unresolved issues / risks:
+- None blocking. VLM static screenshot can't capture the flip animation
+  or subtle textures well — interactive QA confirms all working.
+- Recommended next phase: cover-image upload (file-based), email
+  notifications on comment replies, dark/light toggle, post series/
+  collections, author leaderboard, and a "word of the day" board tile.

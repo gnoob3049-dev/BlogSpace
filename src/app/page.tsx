@@ -9,6 +9,7 @@ import { BoardTicker } from '@/components/solari/BoardTicker'
 import { BoardingTransition } from '@/components/solari/BoardingTransition'
 import { ScrollToTop } from '@/components/solari/ScrollToTop'
 import { CursorGlow } from '@/components/solari/CursorGlow'
+import { useKeyboardShortcuts, KeyboardHelpOverlay } from '@/hooks/use-keyboard-shortcuts'
 import { HomeView } from '@/components/views/HomeView'
 import { PostDetailView } from '@/components/views/PostDetailView'
 import { PostEditorView } from '@/components/views/PostEditorView'
@@ -20,10 +21,12 @@ import { ProfileView } from '@/components/views/ProfileView'
 import { BookmarksView } from '@/components/views/BookmarksView'
 import { AuthorDashboardView } from '@/components/views/AuthorDashboardView'
 import { DiscoverView } from '@/components/views/DiscoverView'
+import { SitemapView } from '@/components/views/SitemapView'
 
 export default function Home() {
   const { route } = useRouter()
   const { hydrate, hydrated } = useAuth()
+  const { showHelp, setShowHelp } = useKeyboardShortcuts()
 
   // Hydrate session on first load
   useEffect(() => {
@@ -42,6 +45,7 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
       <BoardingTransition />
+      <KeyboardHelpOverlay show={showHelp} onClose={() => setShowHelp(false)} />
       <CursorGlow />
       {/* Film grain noise overlay for analog texture */}
       <div className="noise-overlay" />
@@ -94,6 +98,8 @@ function RouteView({ route }: { route: Route }) {
       return <AuthorDashboardView />
     case 'discover':
       return <DiscoverView />
+    case 'sitemap':
+      return <SitemapView />
     default:
       return <HomeView />
   }

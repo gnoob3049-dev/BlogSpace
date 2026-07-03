@@ -18,6 +18,7 @@ import { create } from 'zustand'
  *   { name: 'bookmarks' } // saved reading list
  *   { name: 'dashboard' } // author engagement dashboard
  *   { name: 'discover' }  // discovery / browse page
+ *   { name: 'sitemap' }   // station map visual sitemap
  */
 export type Route =
   | { name: 'home' }
@@ -32,6 +33,7 @@ export type Route =
   | { name: 'bookmarks' }
   | { name: 'dashboard' }
   | { name: 'discover' }
+  | { name: 'sitemap' }
 
 type RouterState = {
   route: Route

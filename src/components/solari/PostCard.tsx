@@ -5,6 +5,7 @@ import type { Post } from '@/lib/api/client'
 import { DisplayPanel, StatusDot } from '@/components/solari/DisplayPanel'
 import { LikeButton } from '@/components/solari/LikeButton'
 import { BookmarkButton } from '@/components/solari/BookmarkButton'
+import { FlapDigit } from '@/components/solari/FlapDigit'
 import { MessageSquare, Clock, BookOpen } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { readingTime } from '@/lib/format'
@@ -28,7 +29,7 @@ export function PostCard({ post, index = 0, searchQuery = '' }: { post: Post; in
 
   return (
     <article
-      className={`post-card display-panel cat-stripe cat-${post.category} cursor-pointer flex flex-col overflow-hidden relative`}
+      className={`post-card display-panel aged-paper cat-stripe cat-${post.category} cursor-pointer flex flex-col overflow-hidden relative`}
       style={{ animationDelay: `${index * 60}ms` }}
       onClick={() => navigate({ name: 'post', id: post.id })}
     >
@@ -56,12 +57,15 @@ export function PostCard({ post, index = 0, searchQuery = '' }: { post: Post; in
         <span className="absolute top-2 right-2 z-10 digit-housing px-2 py-0.5 text-[0.65rem] text-[#f5c265] tracking-widest">
           {timeStr}
         </span>
-        {/* gate number overlay */}
+        {/* gate number overlay with mechanical flip */}
         <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1 digit-housing px-1.5 py-0.5">
           <span className="text-[0.45rem] text-amber-dim tracking-[0.2em] uppercase">GATE</span>
-          <span className="text-[0.7rem] text-[#f5c265] text-amber-glow tabular-nums tracking-widest">
-            {String(gateNum).padStart(2, '0')}
-          </span>
+          <FlapDigit
+            value={String(gateNum).padStart(2, '0')}
+            className="text-[0.7rem] text-[#f5c265] text-amber-glow tracking-widest"
+            duration={700}
+            delay={index * 80}
+          />
         </div>
       </div>
 

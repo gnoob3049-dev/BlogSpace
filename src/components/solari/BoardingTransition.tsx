@@ -15,6 +15,7 @@ const LABELS: Record<string, string> = {
   bookmarks: 'SAVED LIST',
   dashboard: 'ENGAGEMENT',
   discover: 'DISCOVER',
+  sitemap: 'STATION MAP',
 }
 
 /**
