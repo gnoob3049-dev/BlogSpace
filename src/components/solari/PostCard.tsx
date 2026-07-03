@@ -1,0 +1,139 @@
+'use client'
+
+import { useRouter } from '@/store/router'
+import type { Post } from '@/lib/api/client'
+import { DisplayPanel, StatusDot } from '@/components/solari/DisplayPanel'
+import { MessageSquare, Clock } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
+  const { navigate } = useRouter()
+  const date = new Date(post.createdAt)
+  const timeStr = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  const dateStr = date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }).toUpperCase()
+
+  const excerpt = post.content
+    .replace(/[#>*`_~\-\[\]!]/g, '')
+    .replace(/\n+/g, ' ')
+    .slice(0, 120)
+    .trim()
+
+  return (
+    <article
+      className="post-card display-panel cursor-pointer flex flex-col overflow-hidden"
+      style={{ animationDelay: `${index * 60}ms` }}
+      onClick={() => navigate({ name: 'post', id: post.id })}
+    >
+      {/* Cover image as a "destination" tile */}
+      <div className="relative h-40 overflow-hidden border-b border-[#333] bg-[#0a0a0a]">
+        {post.coverImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={post.coverImage}
+            alt={post.title}
+            className="w-full h-full object-cover solari-avatar opacity-80"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-amber-dim text-xs tracking-[0.3em]">
+            NO IMAGE
+          </div>
+        )}
+        {/* category tag */}
+        <span className="category-tag absolute top-2 left-2 z-10">{post.category}</span>
+        {/* time stamp like a departure time */}
+        <span className="absolute top-2 right-2 z-10 digit-housing px-2 py-0.5 text-[0.65rem] text-[#f5c265] tracking-widest">
+          {timeStr}
+        </span>
+      </div>
+
+      <div className="flex flex-col flex-1 p-4 gap-3">
+        <h3 className="display-text text-base leading-snug line-clamp-2 group-hover:text-[#f5c265]">
+          {post.title}
+        </h3>
+
+        <p className="text-[#8a6a28] text-xs leading-relaxed line-clamp-3 flex-1">
+          {excerpt}…
+        </p>
+
+        {/* Footer row: author + date + comments */}
+        <div className="groove-divider mt-1" />
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              navigate({ name: 'author', id: post.author.id })
+            }}
+            className="flex items-center gap-2 hover:opacity-80 transition-opacity min-w-0"
+          >
+            {post.author.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={post.author.avatarUrl}
+                alt={post.author.name}
+                className="w-6 h-6 solari-avatar object-cover"
+              />
+            ) : (
+              <span className="w-6 h-6 digit-housing flex items-center justify-center text-[0.6rem] text-[#e8a840]">
+                {post.author.name.slice(0, 1).toUpperCase()}
+              </span>
+            )}
+            <span className="text-[0.7rem] text-[#e8a840] truncate max-w-[90px]">
+              {post.author.name}
+            </span>
+          </button>
+
+          <div className="flex items-center gap-3 text-[0.6rem] text-amber-dim tracking-wider">
+            <span className="inline-flex items-center gap-1">
+              <Clock className="w-3 h-3" />
+              {dateStr}
+            </span>
+            {typeof post._count?.comments === 'number' && (
+              <span className="inline-flex items-center gap-1">
+                <MessageSquare className="w-3 h-3" />
+                {post._count.comments}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+/** Skeleton placeholder while posts load */
+export function PostCardSkeleton() {
+  return (
+    <div className="display-panel overflow-hidden">
+      <div className="h-40 bg-[#0a0a0a] border-b border-[#333] animate-pulse" />
+      <div className="p-4 space-y-3">
+        <div className="h-4 bg-[#1f1f1f] w-3/4 animate-pulse" />
+        <div className="h-3 bg-[#1a1a1a] w-full animate-pulse" />
+        <div className="h-3 bg-[#1a1a1a] w-5/6 animate-pulse" />
+        <div className="groove-divider" />
+        <div className="flex justify-between pt-1">
+          <div className="h-3 bg-[#1f1f1f] w-20 animate-pulse" />
+          <div className="h-3 bg-[#1f1f1f] w-12 animate-pulse" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Section heading styled like a board row label */
+export function BoardRowLabel({
+  label,
+  value,
+  className,
+}: {
+  label: string
+  value?: string
+  className?: string
+}) {
+  return (
+    <div className={cn('flex items-center gap-3 mb-3', className)}>
+      <StatusDot label={label} />
+      {value && <span className="text-[0.7rem] text-amber-dim tracking-widest">{value}</span>}
+      <div className="flex-1 groove-divider" />
+    </div>
+  )
+}

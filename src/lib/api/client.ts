@@ -1,0 +1,103 @@
+'use client'
+
+export type Role = 'reader' | 'author' | 'admin'
+
+export type SessionUser = {
+  id: string
+  name: string
+  email: string
+  role: Role
+  bio: string | null
+  avatarUrl: string | null
+  createdAt?: string
+}
+
+export type PostAuthor = {
+  id: string
+  name: string
+  avatarUrl: string | null
+  bio?: string | null
+}
+
+export type Post = {
+  id: string
+  title: string
+  content: string
+  category: string
+  coverImage: string | null
+  authorId: string
+  createdAt: string
+  updatedAt: string
+  author: PostAuthor
+  _count?: { comments: number }
+}
+
+export type PostWithComments = Post & {
+  comments: Comment[]
+}
+
+export type Comment = {
+  id: string
+  postId: string
+  authorId: string
+  text: string
+  createdAt: string
+  updatedAt: string
+  author: PostAuthor
+}
+
+async function req<T>(url: string, options?: RequestInit): Promise<T> {
+  const res = await fetch(url, {
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', ...(options?.headers || {}) },
+    ...options,
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw new Error((data as { error?: string }).error ?? `Request failed (${res.status})`)
+  }
+  return data as T
+}
+
+export const api = {
+  // AUTH
+  register: (body: { name: string; email: string; password: string; role: 'reader' | 'author' }) =>
+    req<{ user: SessionUser }>('/api/auth/register', { method: 'POST', body: JSON.stringify(body) }),
+  login: (body: { email: string; password: string }) =>
+    req<{ user: SessionUser }>('/api/auth/login', { method: 'POST', body: JSON.stringify(body) }),
+  logout: () => req<{ ok: true }>('/api/auth/logout', { method: 'POST' }),
+  me: () => req<{ user: SessionUser | null }>('/api/auth/me'),
+
+  // POSTS
+  listPosts: (params: { page?: number; limit?: number; search?: string; category?: string } = {}) => {
+    const q = new URLSearchParams()
+    if (params.page) q.set('page', String(params.page))
+    if (params.limit) q.set('limit', String(params.limit))
+    if (params.search) q.set('search', params.search)
+    if (params.category) q.set('category', params.category)
+    return req<{ posts: Post[]; total: number; page: number; limit: number; hasMore: boolean }>(
+      `/api/posts?${q.toString()}`,
+    )
+  },
+  getPost: (id: string) =>
+    req<{ post: PostWithComments }>(`/api/posts/${id}`),
+  createPost: (body: { title: string; content: string; category: string; coverImage?: string }) =>
+    req<{ post: Post }>('/api/posts', { method: 'POST', body: JSON.stringify(body) }),
+  updatePost: (id: string, body: Partial<{ title: string; content: string; category: string; coverImage: string }>) =>
+    req<{ post: Post }>(`/api/posts/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deletePost: (id: string) =>
+    req<{ ok: true }>(`/api/posts/${id}`, { method: 'DELETE' }),
+  postsByAuthor: (userId: string) =>
+    req<{ author: SessionUser; posts: Post[] }>(`/api/posts/author/${userId}`),
+
+  // COMMENTS
+  addComment: (body: { postId: string; text: string }) =>
+    req<{ comment: Comment }>('/api/comments', { method: 'POST', body: JSON.stringify(body) }),
+  deleteComment: (id: string) =>
+    req<{ ok: true }>(`/api/comments/${id}`, { method: 'DELETE' }),
+
+  // ADMIN
+  listUsers: () => req<{ users: Array<SessionUser & { _count: { posts: number; comments: number } }> }>('/api/admin/users'),
+  deleteUser: (id: string) =>
+    req<{ ok: true }>(`/api/users/${id}`, { method: 'DELETE' }),
+}

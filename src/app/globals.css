@@ -1,0 +1,553 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-tech-mono);
+  --font-mono: var(--font-tech-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Solari palette */
+  --color-solari-bg: #1a1a1a;
+  --color-solari-panel: #141414;
+  --color-solari-border: #333333;
+  --color-solari-amber: #e8a840;
+  --color-solari-amber-bright: #f5c265;
+  --color-solari-amber-dim: #8a6a28;
+  --color-solari-groove: #232323;
+}
+
+:root {
+  --radius: 0.25rem;
+  /* Solari dark theme by default */
+  --background: #1a1a1a;
+  --foreground: #e8a840;
+  --card: #141414;
+  --card-foreground: #e8a840;
+  --popover: #141414;
+  --popover-foreground: #e8a840;
+  --primary: #e8a840;
+  --primary-foreground: #1a1a1a;
+  --secondary: #1f1f1f;
+  --secondary-foreground: #e8a840;
+  --muted: #1f1f1f;
+  --muted-foreground: #8a6a28;
+  --accent: #2a2410;
+  --accent-foreground: #f5c265;
+  --destructive: #c0392b;
+  --border: #333333;
+  --input: #2a2a2a;
+  --ring: #e8a840;
+  --chart-1: #e8a840;
+  --chart-2: #f5c265;
+  --chart-3: #8a6a28;
+  --chart-4: #d4a04a;
+  --chart-5: #b8862a;
+  --sidebar: #141414;
+  --sidebar-foreground: #e8a840;
+  --sidebar-primary: #e8a840;
+  --sidebar-primary-foreground: #1a1a1a;
+  --sidebar-accent: #2a2410;
+  --sidebar-accent-foreground: #f5c265;
+  --sidebar-border: #333333;
+  --sidebar-ring: #e8a840;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
+  }
+  body {
+    @apply text-foreground;
+    background-color: #1a1a1a;
+    /* Subtle horizontal groove lines — the metal vent texture */
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        #202020 3px,
+        #202020 4px
+      );
+  }
+}
+
+/* ============================================================
+   SOLARI DESIGN SYSTEM
+   ============================================================ */
+
+/* Ambient amber glow behind main display */
+.solari-glow {
+  position: relative;
+}
+.solari-glow::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10% -10% -10%;
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    rgba(232, 168, 64, 0.12) 0%,
+    rgba(232, 168, 64, 0.04) 35%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Recessed display housing — dark panel with inset shadow + vent lines */
+.display-panel {
+  position: relative;
+  background-color: #141414;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 3px,
+      #1a1a1a 3px,
+      #1a1a1a 4px
+    );
+  border: 1px solid #333333;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02),
+    0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+/* A single flap cell — a dark recessed tile that holds one character */
+.flap-cell {
+  position: relative;
+  background-color: #0d0d0d;
+  border: 1px solid #2a2a2a;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+/* The horizontal split line across the middle of a flap (the flap hinge) */
+.flap-cell::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.9) 50%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  pointer-events: none;
+}
+
+/* Groove divider — physical groove: light on top, dark on bottom */
+.groove-divider {
+  height: 4px;
+  border-top: 1px solid #2a2a2a;
+  border-bottom: 1px solid #000000;
+  background: linear-gradient(to bottom, #1a1a1a, #0d0d0d);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+
+/* Flap button — looks like a single pressable flap row */
+.flap-button {
+  position: relative;
+  background-color: #161616;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 3px,
+      #1c1c1c 3px,
+      #1c1c1c 4px
+    );
+  border: 1px solid #333333;
+  color: #e8a840;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(255, 255, 255, 0.03);
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+}
+.flap-button:hover:not(:disabled) {
+  background-color: #241d0a;
+  color: #f5c265;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.8),
+    0 0 12px rgba(232, 168, 64, 0.15);
+}
+.flap-button:active:not(:disabled) {
+  transform: translateY(1px);
+  background-color: #2e2410;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+.flap-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* The hinge line on a flap button */
+.flap-button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.7) 0%,
+    rgba(0, 0, 0, 0.7) 50%,
+    rgba(255, 255, 255, 0.04) 50%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  pointer-events: none;
+}
+
+/* Digit housing — small dark box that frames a single stat digit */
+.digit-housing {
+  position: relative;
+  background-color: #0a0a0a;
+  border: 1px solid #2a2a2a;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+}
+.digit-housing::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.9) 50%,
+    rgba(255, 255, 255, 0.05) 50%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  pointer-events: none;
+}
+
+/* Amber text glow for active/bright elements */
+.text-amber-glow {
+  text-shadow: 0 0 6px rgba(232, 168, 64, 0.45), 0 0 2px rgba(232, 168, 64, 0.6);
+}
+.text-amber-dim {
+  color: #8a6a28;
+  text-shadow: 0 0 3px rgba(138, 106, 40, 0.3);
+}
+
+/* Amber CRT-like subtle scanline sheen over display text */
+.display-text {
+  color: #e8a840;
+  text-shadow: 0 0 5px rgba(232, 168, 64, 0.4), 0 0 1px rgba(232, 168, 64, 0.7);
+  letter-spacing: 0.04em;
+}
+
+/* ============================================================
+   FLIP ANIMATIONS
+   ============================================================ */
+
+/* Character flip — each letter rotates on X axis and drops into place */
+@keyframes flap-flip-in {
+  0% {
+    transform: rotateX(-90deg);
+    opacity: 0;
+    filter: brightness(2.2);
+  }
+  60% {
+    transform: rotateX(12deg);
+    opacity: 1;
+    filter: brightness(1.6);
+  }
+  100% {
+    transform: rotateX(0deg);
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+.flap-flip-in {
+  display: inline-block;
+  transform-origin: center bottom;
+  animation: flap-flip-in 0.5s cubic-bezier(0.34, 1.3, 0.5, 1) both;
+}
+
+/* Digit count-up flip — quick cycling settle */
+@keyframes digit-settle {
+  0% {
+    transform: rotateX(-80deg);
+    opacity: 0.3;
+  }
+  100% {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+.digit-settle {
+  display: inline-block;
+  transform-origin: center;
+  animation: digit-settle 0.35s ease-out both;
+}
+
+/* Loading scramble — rapid opacity flicker for cycling flaps */
+@keyframes scramble-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.scramble-flicker {
+  animation: scramble-flicker 0.12s linear infinite;
+}
+
+/* Subtle blink for the live status dot */
+@keyframes amber-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.amber-blink {
+  animation: amber-blink 1.6s ease-in-out infinite;
+}
+
+/* Card hover lift */
+.post-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.post-card:hover {
+  transform: translateY(-3px);
+  border-color: #4a3a16;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.8),
+    0 6px 20px rgba(0, 0, 0, 0.5),
+    0 0 18px rgba(232, 168, 64, 0.08);
+}
+
+/* ============================================================
+   FORM CONTROLS (Solari-styled inputs)
+   ============================================================ */
+.solari-input {
+  background-color: #0d0d0d;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    #141414 3px,
+    #141414 4px
+  );
+  border: 1px solid #333333;
+  color: #e8a840;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+  font-family: var(--font-tech-mono), monospace;
+  letter-spacing: 0.03em;
+}
+.solari-input::placeholder {
+  color: #5a4a20;
+}
+.solari-input:focus {
+  outline: none;
+  border-color: #8a6a28;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(232, 168, 64, 0.3),
+    0 0 12px rgba(232, 168, 64, 0.15);
+}
+.solari-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   PROSE / MARKDOWN — amber-on-dark editorial
+   ============================================================ */
+.prose-solari {
+  color: #c9a452;
+  font-family: var(--font-tech-mono), monospace;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+}
+.prose-solari h1,
+.prose-solari h2,
+.prose-solari h3,
+.prose-solari h4 {
+  color: #f5c265;
+  font-weight: 400;
+  text-shadow: 0 0 6px rgba(232, 168, 64, 0.35);
+  border-bottom: 1px solid #333333;
+  padding-bottom: 0.3em;
+  letter-spacing: 0.05em;
+}
+.prose-solari h1 { font-size: 1.9em; margin-top: 0.4em; margin-bottom: 0.5em; }
+.prose-solari h2 { font-size: 1.5em; margin-top: 1.4em; margin-bottom: 0.5em; }
+.prose-solari h3 { font-size: 1.2em; margin-top: 1.2em; margin-bottom: 0.4em; }
+.prose-solari p { margin: 0.9em 0; color: #c9a452; }
+.prose-solari a {
+  color: #f5c265;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #8a6a28;
+}
+.prose-solari a:hover { color: #ffd98a; }
+.prose-solari strong { color: #f5c265; font-weight: 400; text-shadow: 0 0 5px rgba(232, 168, 64, 0.4); }
+.prose-solari em { color: #d4a04a; font-style: italic; }
+.prose-solari ul,
+.prose-solari ol { margin: 0.9em 0; padding-left: 1.6em; }
+.prose-solari ul { list-style: none; }
+.prose-solari ul li {
+  position: relative;
+  padding-left: 0.4em;
+  margin: 0.4em 0;
+}
+.prose-solari ul li::before {
+  content: "▸";
+  position: absolute;
+  left: -1.1em;
+  color: #e8a840;
+}
+.prose-solari ol { list-style: decimal; }
+.prose-solari ol li::marker { color: #e8a840; }
+.prose-solari blockquote {
+  border-left: 3px solid #8a6a28;
+  padding: 0.4em 1em;
+  margin: 1.2em 0;
+  color: #b08a38;
+  background: rgba(232, 168, 64, 0.04);
+  font-style: italic;
+}
+.prose-solari blockquote p { color: #b08a38; margin: 0.3em 0; }
+.prose-solari code {
+  background: #0a0a0a;
+  border: 1px solid #2a2a2a;
+  padding: 0.1em 0.4em;
+  border-radius: 2px;
+  color: #f5c265;
+  font-size: 0.9em;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.prose-solari pre {
+  background: #0a0a0a;
+  border: 1px solid #2a2a2a;
+  padding: 1em 1.2em;
+  overflow-x: auto;
+  margin: 1.2em 0;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.prose-solari pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #d4a04a;
+  box-shadow: none;
+}
+.prose-solari table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2em 0;
+  border: 1px solid #333333;
+}
+.prose-solari th {
+  background: #141414;
+  color: #f5c265;
+  padding: 0.6em 0.8em;
+  text-align: left;
+  border-bottom: 1px solid #333333;
+  letter-spacing: 0.05em;
+}
+.prose-solari td {
+  padding: 0.5em 0.8em;
+  border-bottom: 1px solid #232323;
+  color: #c9a452;
+}
+.prose-solari tr:last-child td { border-bottom: none; }
+.prose-solari hr {
+  border: none;
+  height: 4px;
+  background: linear-gradient(to bottom, #1a1a1a, #0d0d0d);
+  border-top: 1px solid #2a2a2a;
+  border-bottom: 1px solid #000;
+  margin: 2em 0;
+}
+.prose-solari img {
+  border: 1px solid #333333;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* Custom scrollbar — dark with amber thumb */
+.solari-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.solari-scroll::-webkit-scrollbar-track {
+  background: #0d0d0d;
+  border: 1px solid #2a2a2a;
+}
+.solari-scroll::-webkit-scrollbar-thumb {
+  background: #2a2410;
+  border: 1px solid #4a3a16;
+}
+.solari-scroll::-webkit-scrollbar-thumb:hover {
+  background: #4a3a16;
+}
+
+/* Utility: hide scrollbar arrows noise */
+* {
+  scrollbar-color: #2a2410 #0d0d0d;
+}
+
+/* Category tag chip */
+.category-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  background: #0a0a0a;
+  border: 1px solid #4a3a16;
+  color: #e8a840;
+  padding: 0.15em 0.6em;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* Avatars rendered as amber-tinted tiles */
+.solari-avatar {
+  border: 1px solid #4a3a16;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 0 8px rgba(232, 168, 64, 0.1);
+  filter: sepia(0.5) saturate(1.3) hue-rotate(-10deg) brightness(0.95) contrast(1.05);
+}
