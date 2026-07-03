@@ -71,12 +71,13 @@ export const api = {
   me: () => req<{ user: SessionUser | null }>('/api/auth/me'),
 
   // POSTS
-  listPosts: (params: { page?: number; limit?: number; search?: string; category?: string } = {}) => {
+  listPosts: (params: { page?: number; limit?: number; search?: string; category?: string; sort?: 'newest' | 'liked' | 'commented' } = {}) => {
     const q = new URLSearchParams()
     if (params.page) q.set('page', String(params.page))
     if (params.limit) q.set('limit', String(params.limit))
     if (params.search) q.set('search', params.search)
     if (params.category) q.set('category', params.category)
+    if (params.sort) q.set('sort', params.sort)
     return req<{ posts: Post[]; total: number; page: number; limit: number; hasMore: boolean }>(
       `/api/posts?${q.toString()}`,
     )
@@ -95,10 +96,14 @@ export const api = {
     req<{ posts: Post[] }>(`/api/posts/featured`),
   toggleLike: (id: string) =>
     req<{ liked: boolean; count: number }>(`/api/posts/${id}/like`, { method: 'POST' }),
+  relatedPosts: (id: string) =>
+    req<{ posts: Post[] }>(`/api/posts/${id}/related`),
 
   // COMMENTS
   addComment: (body: { postId: string; text: string }) =>
     req<{ comment: Comment }>('/api/comments', { method: 'POST', body: JSON.stringify(body) }),
+  updateComment: (id: string, text: string) =>
+    req<{ comment: Comment }>(`/api/comments/${id}`, { method: 'PUT', body: JSON.stringify({ text }) }),
   deleteComment: (id: string) =>
     req<{ ok: true }>(`/api/comments/${id}`, { method: 'DELETE' }),
 

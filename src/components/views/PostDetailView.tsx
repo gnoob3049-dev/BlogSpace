@@ -11,8 +11,11 @@ import { FlapButton } from '@/components/solari/FlapButton'
 import { FlapText, FlapScramble } from '@/components/solari/FlapText'
 import { SolariInput, SolariTextarea, SolariLabel } from '@/components/solari/Inputs'
 import { LikeButton } from '@/components/solari/LikeButton'
+import { ShareButton } from '@/components/solari/ShareButton'
+import { ReadingProgress } from '@/components/solari/ReadingProgress'
+import { RelatedPosts } from '@/components/solari/RelatedPosts'
 import { toast } from 'sonner'
-import { ArrowLeft, Clock, MessageSquare, Trash2, PenLine, Send, BookOpen } from 'lucide-react'
+import { ArrowLeft, Clock, MessageSquare, Trash2, PenLine, Send, BookOpen, Check, X } from 'lucide-react'
 import { dateBoard, readingTime } from '@/lib/format'
 
 export function PostDetailView({ id }: { id: string }) {
@@ -81,6 +84,20 @@ export function PostDetailView({ id }: { id: string }) {
     }
   }
 
+  const handleEditComment = async (commentId: string, newText: string) => {
+    try {
+      const res = await api.updateComment(commentId, newText)
+      setPost((prev) =>
+        prev
+          ? { ...prev, comments: prev.comments.map((c) => (c.id === commentId ? res.comment : c)) }
+          : prev,
+      )
+      toast.success('Comment updated')
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to update comment')
+    }
+  }
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -108,6 +125,7 @@ export function PostDetailView({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
+      <ReadingProgress />
       <button
         onClick={() => navigate({ name: 'home' })}
         className="flap-button !px-3 !py-2 text-[0.65rem] uppercase"
@@ -191,6 +209,8 @@ export function PostDetailView({ id }: { id: string }) {
           <StatusDot label="ENDORSE THIS DEPARTURE" />
         </div>
         <div className="flex items-center gap-4">
+          <ShareButton postId={post.id} />
+          <div className="h-6 w-px bg-[#333]" />
           <div className="flex items-center gap-2 text-[0.7rem] text-amber-dim tracking-widest uppercase">
             <MessageSquare className="w-3.5 h-3.5" />
             {post.comments.length} NOTES
@@ -253,12 +273,17 @@ export function PostDetailView({ id }: { id: string }) {
                 key={c.id}
                 comment={c}
                 canDelete={!!user && (user.id === c.authorId || user.role === 'admin')}
+                canEdit={!!user && user.id === c.authorId}
                 onDelete={() => handleDeleteComment(c.id)}
+                onEdit={(text) => handleEditComment(c.id, text)}
               />
             ))
           )}
         </div>
       </div>
+
+      {/* Related posts */}
+      <RelatedPosts postId={post.id} category={post.category} />
     </div>
   )
 }
@@ -266,13 +291,41 @@ export function PostDetailView({ id }: { id: string }) {
 function CommentRow({
   comment,
   canDelete,
+  canEdit,
   onDelete,
+  onEdit,
 }: {
   comment: Comment
   canDelete: boolean
+  canEdit: boolean
   onDelete: () => void
+  onEdit: (text: string) => Promise<void>
 }) {
   const { navigate } = useRouter()
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(comment.text)
+  const [saving, setSaving] = useState(false)
+
+  const startEdit = () => {
+    setDraft(comment.text)
+    setEditing(true)
+  }
+
+  const cancelEdit = () => {
+    setEditing(false)
+    setDraft(comment.text)
+  }
+
+  const saveEdit = async () => {
+    if (!draft.trim()) return
+    setSaving(true)
+    await onEdit(draft.trim())
+    setSaving(false)
+    setEditing(false)
+  }
+
+  const isEdited = comment.updatedAt !== comment.createdAt
+
   return (
     <DisplayPanel className="p-4">
       <div className="flex items-start gap-3">
@@ -292,18 +345,63 @@ function CommentRow({
             >
               {comment.author.name}
             </button>
-            <span className="text-[0.6rem] text-amber-dim tracking-wider">{dateBoard(comment.createdAt)}</span>
+            <div className="flex items-center gap-2">
+              {isEdited && !editing && (
+                <span className="text-[0.5rem] text-amber-dim tracking-widest uppercase opacity-60">EDITED</span>
+              )}
+              <span className="text-[0.6rem] text-amber-dim tracking-wider">{dateBoard(comment.createdAt)}</span>
+            </div>
           </div>
-          <p className="text-[#c9a452] text-sm leading-relaxed whitespace-pre-wrap break-words">{comment.text}</p>
+          {editing ? (
+            <div className="space-y-2">
+              <SolariTextarea
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                rows={2}
+                autoFocus
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  onClick={cancelEdit}
+                  className="flap-button !px-2.5 !py-1.5 text-[0.6rem] uppercase inline-flex items-center gap-1"
+                  disabled={saving}
+                >
+                  <X className="w-3 h-3" /> Cancel
+                </button>
+                <button
+                  onClick={saveEdit}
+                  className="flap-button !px-2.5 !py-1.5 text-[0.6rem] uppercase !bg-[#241d0a] !text-[#f5c265] !border-[#5a4a20] inline-flex items-center gap-1"
+                  disabled={saving || !draft.trim()}
+                >
+                  <Check className="w-3 h-3" /> {saving ? '...' : 'Save'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p className="text-[#c9a452] text-sm leading-relaxed whitespace-pre-wrap break-words">{comment.text}</p>
+          )}
         </div>
-        {canDelete && (
-          <button
-            onClick={onDelete}
-            className="flap-button !px-2 !py-1.5 text-[0.6rem] !text-[#d97757] !border-[#5a2a20] hover:!bg-[#2e1408] shrink-0"
-            aria-label="Delete comment"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
+        {!editing && (canDelete || canEdit) && (
+          <div className="flex items-center gap-1 shrink-0">
+            {canEdit && (
+              <button
+                onClick={startEdit}
+                className="flap-button !px-2 !py-1.5 text-[0.6rem] !text-[#8a6a28] hover:!text-[#e8a840] hover:!bg-[#1c1c1c]"
+                aria-label="Edit comment"
+              >
+                <PenLine className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {canDelete && (
+              <button
+                onClick={onDelete}
+                className="flap-button !px-2 !py-1.5 text-[0.6rem] !text-[#d97757] !border-[#5a2a20] hover:!bg-[#2e1408]"
+                aria-label="Delete comment"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         )}
       </div>
     </DisplayPanel>

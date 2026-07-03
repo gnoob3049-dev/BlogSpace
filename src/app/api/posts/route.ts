@@ -17,6 +17,7 @@ export async function GET(req: NextRequest) {
   const limit = Math.min(50, Math.max(1, Number(searchParams.get('limit') ?? '6')))
   const search = searchParams.get('search')?.trim() ?? ''
   const category = searchParams.get('category')?.trim() ?? ''
+  const sort = (searchParams.get('sort') ?? 'newest') as 'newest' | 'liked' | 'commented'
 
   const where: Record<string, unknown> = {}
   if (search) where.title = { contains: search }
@@ -24,35 +25,61 @@ export async function GET(req: NextRequest) {
 
   const session = await getSession()
 
-  const [total, posts] = await Promise.all([
-    db.post.count({ where }),
-    db.post.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-      skip: (page - 1) * limit,
-      take: limit,
-      include: {
-        author: { select: { id: true, name: true, avatarUrl: true, bio: true } },
-        _count: { select: { comments: true, likes: true } },
-        ...(session ? { likes: { where: { userId: session.id }, select: { id: true } } } : {}),
-      },
-    }),
-  ])
+  // For count-based sorting we need all matches with counts, then sort+paginate in JS.
+  // For "newest" we can paginate at the DB level for efficiency.
+  if (sort === 'newest') {
+    const [total, posts] = await Promise.all([
+      db.post.count({ where }),
+      db.post.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+        include: {
+          author: { select: { id: true, name: true, avatarUrl: true, bio: true } },
+          _count: { select: { comments: true, likes: true } },
+          ...(session ? { likes: { where: { userId: session.id }, select: { id: true } } } : {}),
+        },
+      }),
+    ])
+    const shaped = posts.map(({ likes, ...p }) => ({
+      ...p,
+      likeCount: p._count.likes,
+      liked: likes ? likes.length > 0 : false,
+    }))
+    return NextResponse.json({ posts: shaped, total, page, limit, hasMore: page * limit < total })
+  }
 
-  // shape the response: add `liked` + `likeCount`
-  const shaped = posts.map(({ likes, ...p }) => ({
+  // liked / commented: fetch all matching, sort in JS, paginate
+  const all = await db.post.findMany({
+    where,
+    include: {
+      author: { select: { id: true, name: true, avatarUrl: true, bio: true } },
+      _count: { select: { comments: true, likes: true } },
+      ...(session ? { likes: { where: { userId: session.id }, select: { id: true } } } : {}),
+    },
+  })
+
+  const sorted = all.sort((a, b) => {
+    if (sort === 'liked') {
+      const diff = b._count.likes - a._count.likes
+      if (diff !== 0) return diff
+    } else {
+      const diff = b._count.comments - a._count.comments
+      if (diff !== 0) return diff
+    }
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  })
+
+  const total = sorted.length
+  const paged = sorted.slice((page - 1) * limit, page * limit)
+  const shaped = paged.map(({ likes, ...p }) => ({
     ...p,
     likeCount: p._count.likes,
     liked: likes ? likes.length > 0 : false,
   }))
 
-  return NextResponse.json({
-    posts: shaped,
-    total,
-    page,
-    limit,
-    hasMore: page * limit < total,
-  })
+  return NextResponse.json({ posts: shaped, total, page, limit, hasMore: page * limit < total })
 }
 
 export async function POST(req: NextRequest) {

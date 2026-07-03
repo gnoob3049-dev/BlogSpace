@@ -6,6 +6,7 @@ import { useAuth } from '@/store/auth'
 import { Header } from '@/components/solari/Header'
 import { Footer } from '@/components/solari/Footer'
 import { BoardTicker } from '@/components/solari/BoardTicker'
+import { BoardingTransition } from '@/components/solari/BoardingTransition'
 import { HomeView } from '@/components/views/HomeView'
 import { PostDetailView } from '@/components/views/PostDetailView'
 import { PostEditorView } from '@/components/views/PostEditorView'
@@ -35,6 +36,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <BoardingTransition />
       {/* Ambient full-page glow */}
       <div
         className="pointer-events-none fixed inset-0 z-0"

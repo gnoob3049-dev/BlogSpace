@@ -9,10 +9,16 @@ import { FlapText, FlapScramble } from '@/components/solari/FlapText'
 import { DigitCounter } from '@/components/solari/DigitCounter'
 import { FeaturedBoard } from '@/components/solari/FeaturedBoard'
 import { SolariInput } from '@/components/solari/Inputs'
-import { Search, ChevronDown, Loader2 } from 'lucide-react'
+import { Search, ChevronDown, Loader2, ArrowDownWideNarrow, Heart, MessageSquare, Clock } from 'lucide-react'
 
 const CATEGORIES = ['All', 'Tech', 'Lifestyle', 'Education', 'Design', 'Travel']
 const PAGE_SIZE = 6
+type SortMode = 'newest' | 'liked' | 'commented'
+const SORTS: { id: SortMode; label: string; icon: React.ReactNode }[] = [
+  { id: 'newest', label: 'NEWEST', icon: <Clock className="w-3 h-3" /> },
+  { id: 'liked', label: 'MOST LIKED', icon: <Heart className="w-3 h-3" /> },
+  { id: 'commented', label: 'MOST NOTED', icon: <MessageSquare className="w-3 h-3" /> },
+]
 
 export function HomeView() {
   const [posts, setPosts] = useState<Post[]>([])
@@ -23,6 +29,7 @@ export function HomeView() {
   const [loadingMore, setLoadingMore] = useState(false)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
+  const [sort, setSort] = useState<SortMode>('newest')
   const [authors, setAuthors] = useState(0)
 
   const loadPosts = useCallback(async (p: number, reset = false) => {
@@ -34,6 +41,7 @@ export function HomeView() {
         limit: PAGE_SIZE,
         search: search || undefined,
         category: category === 'All' ? undefined : category,
+        sort,
       })
       setPosts((prev) => (reset || p === 1 ? res.posts : [...prev, ...res.posts]))
       setTotal(res.total)
@@ -45,7 +53,7 @@ export function HomeView() {
       setLoading(false)
       setLoadingMore(false)
     }
-  }, [search, category])
+  }, [search, category, sort])
 
   useEffect(() => {
     const t = setTimeout(() => loadPosts(1, true), 200)
@@ -117,12 +125,31 @@ export function HomeView() {
             ))}
           </div>
         </div>
+        {/* Sort row */}
+        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[#2a2a2a]">
+          <ArrowDownWideNarrow className="w-3.5 h-3.5 text-amber-dim shrink-0" />
+          <span className="text-[0.55rem] tracking-[0.25em] text-amber-dim uppercase shrink-0">SORT BY</span>
+          <div className="flex gap-1.5 flex-wrap">
+            {SORTS.map((s) => (
+              <button
+                key={s.id}
+                onClick={() => setSort(s.id)}
+                className={`flap-button !px-2.5 !py-1.5 text-[0.55rem] uppercase tracking-widest inline-flex items-center gap-1 ${
+                  sort === s.id ? '!bg-[#241d0a] !text-[#f5c265] !border-[#5a4a20]' : ''
+                }`}
+              >
+                {s.icon}
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* POST GRID */}
       <div>
         <BoardRowLabel
-          label="RECENT DEPARTURES"
+          label={sort === 'newest' ? 'RECENT DEPARTURES' : sort === 'liked' ? 'TOP ENDORSED' : 'MOST NOTED'}
           value={loading ? 'LOADING...' : `${total} ENTRIES`}
         />
         {loading ? (

@@ -174,3 +174,99 @@ Unresolved issues / risks:
   post sharing/copy-link, comment edit (currently delete-only), sort
   options on home (newest/most-liked/most-commented), and a "now
   boarding" animated flap transition when navigating between routes.
+
+---
+
+Task ID: 10 (cron review round 3)
+Agent: main (Z.ai Code) — webDevReview cron
+Task: QA the existing platform, then add features + styling polish per the
+"improve styling / add more features" mandate.
+
+Work Log:
+- Reviewed worklog (rounds 1-2 complete; platform stable, 0 errors).
+- QA via agent-browser: home (featured board, likes, ticker), login as
+  admin, admin dashboard (9 posts, 6 users), post detail (endorsement
+  bar, reading time, comments). Result: 0 console/runtime errors.
+- NEW FEATURE — Post Sorting on Home:
+  - Added `sort` query param to `GET /api/posts` (newest | liked |
+    commented). "newest" paginates at DB level; "liked"/"commented"
+    fetch all matches with counts, sort in JS, then paginate.
+  - Sort control UI: a "SORT BY" row under the search/filter bar with
+    3 flap-style buttons (NEWEST / MOST LIKED / MOST NOTED), each with
+    an icon. Board label updates dynamically ("RECENT DEPARTURES" /
+    "TOP ENDORSED" / "MOST NOTED").
+  - API client `listPosts` updated to accept `sort` param.
+- NEW FEATURE — Comment Editing:
+  - `PUT /api/comments/[id]` endpoint (owner-only; admins can delete
+    but not edit others' words). Returns updated comment with author.
+  - `CommentRow` component now has inline edit mode: edit button (pen
+    icon) opens a textarea with Cancel/Save buttons. Shows "EDITED"
+    badge when `updatedAt !== createdAt`.
+  - API client `updateComment` method added.
+- NEW FEATURE — Share/Copy-Link:
+  - `ShareButton` component copies `?post=<id>` URL to clipboard (with
+    execCommand fallback). Shows SHARE → COPIED state transition with
+    checkmark. Toast confirmation.
+  - Added to the endorsement bar on post detail.
+- NEW FEATURE — Reading Progress Bar:
+  - `ReadingProgress` component: fixed 3px amber gradient bar at top of
+    viewport that fills as the user scrolls. Tracks scroll + resize.
+  - Added to post detail pages.
+- NEW FEATURE — Related Posts:
+  - `GET /api/posts/[id]/related` endpoint: same-category first (up to
+    3), filled with others, excluding current post.
+  - `RelatedPosts` component: "CONNECTING DEPARTURES" section at bottom
+    of post detail with up to 3 cards (category tag, title, author,
+    likes/comments, reading time). Category-accent striped.
+- NEW FEATURE — Route Transition (Boarding) Animation:
+  - `BoardingTransition` component: on each route change, a brief
+    full-screen overlay with "TRANSIT" status dots + the route label
+    in flap cells with staggered digit-settle animation. Uses React
+    key on route to replay CSS animation (no state, no lint issues).
+    Auto-fades in 650ms. Labels per route (e.g. "NOW ARRIVING",
+    "CHECK IN", "CONTROL TOWER").
+  - Added to page.tsx root.
+- STYLING POLISH:
+  - Cover image zoom on card hover (`.cover-img` scale 1.04).
+  - Card title amber brighten on hover.
+  - Category stripe opacity boost on card hover.
+  - Button focus-visible amber glow ring (accessibility).
+  - Input focus "wake" animation (brief amber pulse).
+  - `prefers-reduced-motion` media query disables all animations.
+  - Amber selection color (`::selection`).
+  - Smooth scroll behavior.
+- Fixed BoardingTransition lint error (setState-in-effect) by
+  refactoring to key-based CSS animation with no state.
+
+Verification (agent-browser):
+- Sort: clicked "MOST LIKED" → board label shows "TOP ENDORSED", liked
+  post stays on top ✓
+- Comment edit: logged in as Ada → posted comment → clicked Edit →
+  modified text → Save → "Comment updated" toast + "EDITED" badge ✓
+- Share: clicked "Copy link" → "Link copied to clipboard" toast ✓
+- Reading progress bar: present on post detail (fixed top) ✓
+- Related posts: "CONNECTING DEPARTURES" section with 3 cards ✓
+- Route transition: `.boarding-overlay` element appears on navigation ✓
+- VLM re-rated visual polish 8/10, confirmed SORT BY row, colored
+  category tags + accent stripes, scrolling ticker all present ✓
+- 0 console/runtime errors ✓
+- Lint: 0 errors, 10 cosmetic unused-eslint-disable warnings ✓
+
+Stage Summary:
+- Platform now has: post sorting (3 modes), comment editing with EDITED
+  badge, share/copy-link, reading progress bar, related posts section,
+  and a boarding route-transition animation.
+- All prior features remain functional (likes, featured board, live
+  clock, reading times, markdown toolbar, CRT scanlines, category
+  accents, ticker, search, pagination, admin dashboard, profiles).
+- VLM rating: 8/10 (consistent across rounds 2-3).
+- Dev server stable.
+
+Unresolved issues / risks:
+- None blocking. VLM suggested minor polish: LOAD MORE button could
+  mimic mechanical action, avatars could use vintage badge designs,
+  footer could use flip-clock styling.
+- Recommended next phase: cover-image upload (file-based), post
+  bookmarks/saved-reading-list, author follow/subscribe, dark/light
+  toggle (currently dark-only by design), email notifications on
+  comment replies, and a search results page with highlighted matches.
