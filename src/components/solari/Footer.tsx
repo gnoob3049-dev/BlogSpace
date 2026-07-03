@@ -41,6 +41,10 @@ export function Footer() {
             Station Map
           </button>
           <span className="opacity-40">·</span>
+          <button onClick={() => navigate({ name: 'leaderboard' })} className="hover:text-[#e8a840] transition-colors">
+            Conductors
+          </button>
+          <span className="opacity-40">·</span>
           <span className="hidden sm:inline">Press <kbd className="text-[#f5c265]">?</kbd> for shortcuts</span>
           <span className="opacity-40 hidden sm:inline">·</span>
           <StatusDot label="ONLINE" />

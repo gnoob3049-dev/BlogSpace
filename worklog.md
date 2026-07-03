@@ -597,3 +597,77 @@ Unresolved issues / risks:
 - Recommended next phase: cover-image upload (file-based), email
   notifications on comment replies, dark/light toggle, post series/
   collections, author leaderboard, and a "word of the day" board tile.
+
+---
+
+Task ID: 15 (cron review round 8)
+Agent: main (Z.ai Code) — webDevReview cron
+Task: QA the existing platform, then add features + styling polish per the
+"improve styling / add more features" mandate.
+
+Work Log:
+- Reviewed worklog (rounds 1-7 complete; platform stable, 0 errors).
+- QA via agent-browser: home, g+m keyboard shortcut to station map.
+  Result: 0 errors.
+- NEW FEATURE — Author Leaderboard (Conductors):
+  - `GET /api/leaderboard` endpoint: ranks authors by engagement score
+    (likes×2 + comments + followers + bookmarks). Returns postCount,
+    followerCount, totalLikes, totalComments, totalBookmarks, score.
+  - `LeaderboardView`: "CONDUCTORS" hero with trophy, podium (top 3 in
+    2-1-3 visual order with Crown/Medal/Award icons + GOLD/SILVER/BRONZE
+    labels + podium-gold glow on 1st), full rankings table with rank
+    badges + per-author stats + score.
+  - New `leaderboard` route + footer "Conductors" link + boarding
+    transition label "CONDUCTORS" + keyboard shortcut `g+c`.
+- NEW FEATURE — Word of the Day Board Tile:
+  - `WordOfTheDay` component: deterministic daily transit vocabulary
+    word (14 words: DEPARTURE, PLATFORM, CONDUCTOR, TERMINUS, etc.)
+    with definition. SHUFFLE button picks random word with flap scramble.
+    CRT scanline overlay.
+  - Placed on home between hero and featured board.
+- ENHANCED — Reading Progress with Section Markers:
+  - `ReadingProgress` upgraded: now collects heading positions from
+    `.prose-solari h1/h2/h3[id]` and renders tick marks on the progress
+    bar at each section. Added a percentage badge (top-right) that shows
+    on scroll. Track has dark background with amber gradient fill.
+- STYLING POLISH:
+  - `.empty-board` CSS — decorative dashed-circle + "—" illustration
+    for empty states.
+  - Enhanced toast styling — Solari font + colored left border
+    (amber for success, red for error).
+  - `.board-shimmer` loading skeleton animation (amber-tinted gradient
+    sweep).
+  - `.podium-gold` glow on leaderboard 1st place.
+
+Verification (agent-browser):
+- Leaderboard: "CONDUCTORS" title + podium (GOLD/SILVER) + FULL RANKINGS
+  table with 5 authors ✓
+- Word of the Day: tile with word + definition present ✓
+- Reading progress: bar present, percentage shows "36%" after scroll ✓
+- VLM re-rated visual polish 8/10, confirmed Word of the Day tile +
+  Conductors link ✓
+- 0 console/runtime errors ✓
+- Lint: 0 errors, 13 cosmetic unused-eslint-disable warnings ✓
+
+Stage Summary:
+- Platform now has: author leaderboard with podium + rankings table,
+  Word of the Day transit vocabulary tile, enhanced reading progress
+  with section markers + percentage badge, empty state illustrations,
+  enhanced toast styling, and board-shimmer loading skeletons.
+- All prior features remain functional (mechanical flip gate numbers,
+  aged-paper texture, station map, keyboard shortcuts + help overlay,
+  print stylesheet, gate overlays, discover page, reading-list export,
+  TOC sidebar, cursor glow, corner brackets, header sweep, author
+  dashboard, recently viewed, tag filtering, bookmarks, follows, likes,
+  comment editing, share, related posts, sorting, search highlighting,
+  featured board, live clock, markdown toolbar, CRT scanlines, category
+  accents, ticker, boarding transition, admin dashboard, profiles,
+  noise texture, flip-clock footer, scroll-to-top).
+- Dev server stable. VLM rating: 8/10.
+
+Unresolved issues / risks:
+- None blocking.
+- Recommended next phase: cover-image upload (file-based), email
+  notifications on comment replies, dark/light toggle, post series/
+  collections, comment threading/replies, and a "now boarding" live
+  activity feed.

@@ -22,6 +22,7 @@ import { BookmarksView } from '@/components/views/BookmarksView'
 import { AuthorDashboardView } from '@/components/views/AuthorDashboardView'
 import { DiscoverView } from '@/components/views/DiscoverView'
 import { SitemapView } from '@/components/views/SitemapView'
+import { LeaderboardView } from '@/components/views/LeaderboardView'
 
 export default function Home() {
   const { route } = useRouter()
@@ -100,6 +101,8 @@ function RouteView({ route }: { route: Route }) {
       return <DiscoverView />
     case 'sitemap':
       return <SitemapView />
+    case 'leaderboard':
+      return <LeaderboardView />
     default:
       return <HomeView />
   }

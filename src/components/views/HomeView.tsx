@@ -9,6 +9,7 @@ import { FlapText, FlapScramble } from '@/components/solari/FlapText'
 import { DigitCounter } from '@/components/solari/DigitCounter'
 import { FeaturedBoard } from '@/components/solari/FeaturedBoard'
 import { RecentlyViewed } from '@/components/solari/RecentlyViewed'
+import { WordOfTheDay } from '@/components/solari/WordOfTheDay'
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed'
 import { SolariInput } from '@/components/solari/Inputs'
 import { Search, ChevronDown, Loader2, ArrowDownWideNarrow, Heart, MessageSquare, Clock } from 'lucide-react'
@@ -106,6 +107,9 @@ export function HomeView() {
       </DisplayPanel>
 
       <GrooveDivider />
+
+      {/* WORD OF THE DAY — transit vocabulary tile */}
+      <WordOfTheDay />
 
       {/* FEATURED DEPARTURES — trending strip */}
       <FeaturedBoard />

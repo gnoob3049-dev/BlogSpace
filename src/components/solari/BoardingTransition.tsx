@@ -16,6 +16,7 @@ const LABELS: Record<string, string> = {
   dashboard: 'ENGAGEMENT',
   discover: 'DISCOVER',
   sitemap: 'STATION MAP',
+  leaderboard: 'CONDUCTORS',
 }
 
 /**

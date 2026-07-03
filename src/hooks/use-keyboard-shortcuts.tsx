@@ -10,12 +10,13 @@ import { Keyboard, X } from 'lucide-react'
  * Shortcuts:
  *   g h → Home, g d → Discover, g s → Saved, g m → Station Map
  *   g w → Write (author), g t → Stats (author), g a → Admin (admin)
- *   g l → Login, g p → Profile, ? → Help overlay
+ *   g l → Login, g p → Profile, g c → Conductors (leaderboard), ? → Help
  */
 const SHORTCUTS: { key: string; label: string; route: Parameters<ReturnType<typeof useRouter>['navigate']>[0]; allowed?: (user: ReturnType<typeof useAuth>['user']) => boolean }[] = [
   { key: 'h', label: 'Home', route: { name: 'home' } },
   { key: 'd', label: 'Discover', route: { name: 'discover' } },
   { key: 'm', label: 'Station Map', route: { name: 'sitemap' } },
+  { key: 'c', label: 'Conductors', route: { name: 'leaderboard' } },
   { key: 's', label: 'Saved', route: { name: 'bookmarks' } },
   { key: 'w', label: 'Write', route: { name: 'write' }, allowed: (u) => isAuthor(u) },
   { key: 't', label: 'Stats', route: { name: 'dashboard' }, allowed: (u) => isAuthor(u) },
