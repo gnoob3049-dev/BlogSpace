@@ -25,6 +25,7 @@ model User {
   comments  Comment[]
   likes     Like[]
   bookmarks Bookmark[]
+  reactions Reaction[]
   followers Follow[]    @relation("Follower")
   following Follow[]    @relation("Following")
 }
@@ -35,6 +36,8 @@ model Post {
   content    String
   category   String
   tags       String?
+  series     String?
+  seriesOrder Int?
   coverImage String?
   authorId   String
   createdAt  DateTime @default(now())
@@ -47,6 +50,7 @@ model Post {
 
   @@index([authorId])
   @@index([category])
+  @@index([series])
 }
 
 model Comment {
@@ -62,9 +66,24 @@ model Comment {
   author  User  @relation(fields: [authorId], references: [id], onDelete: Cascade)
   parent  Comment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies Comment[] @relation("CommentReplies")
+  reactions Reaction[]
 
   @@index([postId])
   @@index([parentId])
+}
+
+model Reaction {
+  id        String   @id @default(cuid())
+  commentId String
+  userId    String
+  emoji     String
+  createdAt DateTime @default(now())
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId, emoji])
+  @@index([commentId])
 }
 
 model Like {

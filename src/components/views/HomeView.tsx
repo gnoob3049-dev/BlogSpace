@@ -12,6 +12,7 @@ import { RecentlyViewed } from '@/components/solari/RecentlyViewed'
 import { WordOfTheDay } from '@/components/solari/WordOfTheDay'
 import { ActivityFeed } from '@/components/solari/ActivityFeed'
 import { TrendingWidget } from '@/components/solari/TrendingWidget'
+import { StreakBadge } from '@/components/solari/StreakBadge'
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed'
 import { SolariInput } from '@/components/solari/Inputs'
 import { Search, ChevronDown, Loader2, ArrowDownWideNarrow, Heart, MessageSquare, Clock } from 'lucide-react'
@@ -104,6 +105,11 @@ export function HomeView() {
             <StatBlock label="Posts" value={<DigitCounter value={total} length={3} />} />
             <StatBlock label="Authors" value={<DigitCounter value={Math.max(authors, 3)} length={2} />} />
             <StatBlock label="Gate" value={<span className="digit-housing inline-flex items-center justify-center w-[2.4em] h-[1.4em] text-[#f5c265] text-amber-glow text-lg">3</span>} />
+          </div>
+
+          {/* Reading streak badge */}
+          <div className="flex justify-center mt-6">
+            <StreakBadge />
           </div>
         </div>
       </DisplayPanel>

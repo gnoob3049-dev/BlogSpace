@@ -11,6 +11,7 @@ import { FlapButton } from '@/components/solari/FlapButton'
 import { FlapText, FlapScramble } from '@/components/solari/FlapText'
 import { SolariInput, SolariTextarea, SolariLabel } from '@/components/solari/Inputs'
 import { MentionTextarea, RenderCommentText } from '@/components/solari/MentionTextarea'
+import { CommentReactions } from '@/components/solari/CommentReactions'
 import { LikeButton } from '@/components/solari/LikeButton'
 import { ShareButton } from '@/components/solari/ShareButton'
 import { BookmarkButton } from '@/components/solari/BookmarkButton'
@@ -18,6 +19,7 @@ import { FollowButton } from '@/components/solari/FollowButton'
 import { ReadingProgress } from '@/components/solari/ReadingProgress'
 import { RelatedPosts } from '@/components/solari/RelatedPosts'
 import { PostTOC } from '@/components/solari/PostTOC'
+import { SeriesStrip } from '@/components/solari/SeriesStrip'
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed'
 import { toast } from 'sonner'
 import { ArrowLeft, Clock, MessageSquare, Trash2, PenLine, Send, BookOpen, Check, X, MessageCircle } from 'lucide-react'
@@ -291,6 +293,11 @@ export function PostDetailView({ id }: { id: string }) {
         </div>
       </DisplayPanel>
 
+      {/* Series strip — if post belongs to a series */}
+      {post.series && (
+        <SeriesStrip seriesName={post.series} currentPostId={post.id} />
+      )}
+
       {/* Comments */}
       <div>
         <div className="flex items-center gap-3 mb-4">
@@ -341,6 +348,7 @@ export function PostDetailView({ id }: { id: string }) {
                 canDelete={!!user && (user.id === c.authorId || user.role === 'admin')}
                 canEdit={!!user && user.id === c.authorId}
                 canReply={!!user}
+                currentUserId={user?.id}
                 onDelete={() => handleDeleteComment(c.id)}
                 onEdit={(text) => handleEditComment(c.id, text)}
                 onReply={(text) => handleReply(c.id, text)}
@@ -361,6 +369,7 @@ function CommentRow({
   canDelete,
   canEdit,
   canReply,
+  currentUserId,
   onDelete,
   onEdit,
   onReply,
@@ -369,6 +378,7 @@ function CommentRow({
   canDelete: boolean
   canEdit: boolean
   canReply: boolean
+  currentUserId?: string
   onDelete: () => void
   onEdit: (text: string) => Promise<void>
   onReply: (text: string) => Promise<void>
@@ -461,6 +471,14 @@ function CommentRow({
             </div>
           ) : (
             <p className="text-[#c9a452] text-sm leading-relaxed whitespace-pre-wrap break-words"><RenderCommentText text={comment.text} /></p>
+          )}
+          {/* Reactions */}
+          {!editing && (
+            <CommentReactions
+              commentId={comment.id}
+              reactions={comment.reactions ?? []}
+              currentUserId={currentUserId}
+            />
           )}
           {/* Reply button */}
           {!editing && canReply && (

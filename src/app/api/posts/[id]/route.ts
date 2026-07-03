@@ -36,10 +36,16 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
         orderBy: { createdAt: 'desc' },
         include: {
           author: { select: { id: true, name: true, avatarUrl: true } },
+          reactions: {
+            select: { emoji: true, userId: true },
+          },
           replies: {
             orderBy: { createdAt: 'asc' },
             include: {
               author: { select: { id: true, name: true, avatarUrl: true } },
+              reactions: {
+                select: { emoji: true, userId: true },
+              },
             },
           },
         },

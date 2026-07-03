@@ -27,6 +27,8 @@ export type Post = {
   content: string
   category: string
   tags?: string | null
+  series?: string | null
+  seriesOrder?: number | null
   coverImage: string | null
   authorId: string
   createdAt: string
@@ -52,6 +54,7 @@ export type Comment = {
   updatedAt: string
   author: PostAuthor
   replies?: Comment[]
+  reactions?: { emoji: string; userId: string }[]
 }
 
 async function req<T>(url: string, options?: RequestInit): Promise<T> {
@@ -139,6 +142,8 @@ export const api = {
     req<{ comment: Comment }>(`/api/comments/${id}`, { method: 'PUT', body: JSON.stringify({ text }) }),
   deleteComment: (id: string) =>
     req<{ ok: true }>(`/api/comments/${id}`, { method: 'DELETE' }),
+  toggleReaction: (commentId: string, emoji: string) =>
+    req<{ reacted: boolean }>(`/api/comments/${commentId}/reactions`, { method: 'POST', body: JSON.stringify({ emoji }) }),
 
   // ADMIN
   listUsers: () => req<{ users: Array<SessionUser & { _count: { posts: number; comments: number } }> }>('/api/admin/users'),
