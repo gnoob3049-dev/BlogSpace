@@ -17,6 +17,7 @@ import { create } from 'zustand'
  *   { name: 'profile' }   // current user profile edit
  *   { name: 'bookmarks' } // saved reading list
  *   { name: 'dashboard' } // author engagement dashboard
+ *   { name: 'discover' }  // discovery / browse page
  */
 export type Route =
   | { name: 'home' }
@@ -30,6 +31,7 @@ export type Route =
   | { name: 'profile' }
   | { name: 'bookmarks' }
   | { name: 'dashboard' }
+  | { name: 'discover' }
 
 type RouterState = {
   route: Route

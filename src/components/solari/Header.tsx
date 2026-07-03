@@ -6,7 +6,7 @@ import { FlapButton } from '@/components/solari/FlapButton'
 import { StatusDot } from '@/components/solari/DisplayPanel'
 import { FlapScramble } from '@/components/solari/FlapText'
 import { LiveClock } from '@/components/solari/LiveClock'
-import { Train, Home, PenLine, Shield, LogIn, LogOut, User as UserIcon, Bookmark, BarChart3 } from 'lucide-react'
+import { Train, Home, PenLine, Shield, LogIn, LogOut, User as UserIcon, Bookmark, BarChart3, Compass } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
 
@@ -38,7 +38,8 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 display-panel !rounded-none border-x-0 border-t-0">
+    <header className="sticky top-0 z-40 display-panel !rounded-none border-x-0 border-t-0 relative overflow-hidden">
+      <div className="board-status-sweep" />
       <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
         {/* Logo */}
         <button
@@ -63,6 +64,7 @@ export function Header() {
           <LiveClock className="mr-1 hidden md:inline-flex" />
           <StatusDot label="LIVE" className="hidden lg:inline-flex" />
           {navItem(route.name === 'home', 'Home', <Home className="w-3.5 h-3.5" />, () => navigate({ name: 'home' }))}
+          {navItem(route.name === 'discover', 'Discover', <Compass className="w-3.5 h-3.5" />, () => navigate({ name: 'discover' }))}
           {user &&
             navItem(route.name === 'bookmarks', 'Saved', <Bookmark className="w-3.5 h-3.5" />, () => navigate({ name: 'bookmarks' }))}
           {isAuthor(user) &&

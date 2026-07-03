@@ -8,7 +8,8 @@ import { DisplayPanel, GrooveDivider, StatusDot } from '@/components/solari/Disp
 import { FlapButton } from '@/components/solari/FlapButton'
 import { FlapText, FlapScramble } from '@/components/solari/FlapText'
 import { DigitCounter } from '@/components/solari/DigitCounter'
-import { Bookmark, ChevronDown, Loader2, ArrowLeft } from 'lucide-react'
+import { Bookmark, ChevronDown, Loader2, ArrowLeft, Download, FileJson, FileText } from 'lucide-react'
+import { toast } from 'sonner'
 
 const PAGE_SIZE = 6
 
@@ -42,6 +43,48 @@ export function BookmarksView() {
     load(1)
   }, [load])
 
+  const exportMarkdown = () => {
+    if (posts.length === 0) { toast.error('No bookmarks to export'); return }
+    const md = posts.map((p, i) =>
+      `## ${i + 1}. ${p.title}\n\n` +
+      `**Category:** ${p.category}  \n` +
+      `**Author:** ${p.author.name}  \n` +
+      `**Saved:** ${new Date().toLocaleDateString()}  \n` +
+      `**Link:** ${window.location.origin}/?post=${p.id}\n\n` +
+      `---\n`
+    ).join('\n')
+    const header = `# BlogSpace — Saved Departures\n\nExported ${new Date().toISOString().split('T')[0]} · ${posts.length} entries\n\n---\n\n`
+    download(header + md, 'blogspace-bookmarks.md', 'text/markdown')
+    toast.success('Exported as Markdown')
+  }
+
+  const exportJSON = () => {
+    if (posts.length === 0) { toast.error('No bookmarks to export'); return }
+    const data = JSON.stringify({
+      exportedAt: new Date().toISOString(),
+      count: posts.length,
+      bookmarks: posts.map((p) => ({
+        id: p.id, title: p.title, category: p.category, tags: p.tags,
+        author: p.author.name, authorId: p.author.id, createdAt: p.createdAt,
+        link: `${window.location.origin}/?post=${p.id}`,
+      })),
+    }, null, 2)
+    download(data, 'blogspace-bookmarks.json', 'application/json')
+    toast.success('Exported as JSON')
+  }
+
+  const download = (content: string, filename: string, mime: string) => {
+    const blob = new Blob([content], { type: mime })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <div className="space-y-6">
       <button
@@ -68,6 +111,16 @@ export function BookmarksView() {
               <span className="text-[0.6rem] tracking-[0.25em] text-amber-dim uppercase">Bookmarked</span>
               <DigitCounter value={total} length={2} />
             </div>
+          </div>
+          <div className="flex justify-center gap-3 mt-5 flex-wrap">
+            <FlapButton size="sm" variant="accent" onClick={exportMarkdown} disabled={posts.length === 0}>
+              <FileText className="w-3.5 h-3.5" />
+              EXPORT MD
+            </FlapButton>
+            <FlapButton size="sm" onClick={exportJSON} disabled={posts.length === 0}>
+              <FileJson className="w-3.5 h-3.5" />
+              EXPORT JSON
+            </FlapButton>
           </div>
         </div>
       </DisplayPanel>

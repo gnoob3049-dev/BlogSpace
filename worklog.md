@@ -443,3 +443,83 @@ Unresolved issues / risks:
   number overlay on post cards (VLM suggestion), email notifications on
   comment replies, dark/light toggle, reading-list export, and a
   "discovery" page combining tags + categories + sort.
+
+---
+
+Task ID: 13 (cron review round 6)
+Agent: main (Z.ai Code) — webDevReview cron
+Task: QA the existing platform, then add features + styling polish per the
+"improve styling / add more features" mandate.
+
+Work Log:
+- Reviewed worklog (rounds 1-5 complete; platform stable, 0 errors).
+- QA via agent-browser: home, login as author, author dashboard. 0 errors.
+- NEW FEATURE — Gate/Platform Number Overlay on Post Cards:
+  - Deterministic gate number (1-12) computed from post ID hash.
+  - "GATE NN" badge in digit-housing overlay on cover image bottom-right
+    of every PostCard. Reinforces the departure board theme (VLM sugg.).
+  - Also added to DiscoverView cards as a compact gate number.
+- NEW FEATURE — Discovery Page:
+  - New `discover` route + "Discover" nav button (compass icon) in header.
+  - `DiscoverView`: magazine-style browse page with compass hero, combined
+    filters (search + category + sort + tag cloud), and compact
+    horizontal cards (thumbnail + content + footer with author/likes/
+    bookmarks). Shows up to 24 results.
+  - Boarding transition label "DISCOVER".
+- NEW FEATURE — Reading-List Export:
+  - `BookmarksView` now has "EXPORT MD" and "EXPORT JSON" buttons.
+  - Markdown export: numbered list with title, category, author, saved
+    date, and link per bookmark, with a header (count + export date).
+  - JSON export: structured object with exportedAt, count, and bookmark
+    array (id, title, category, tags, author, link).
+  - Both trigger browser download via Blob + toast confirmation.
+- NEW FEATURE — Post Table of Contents Sidebar:
+  - `PostTOC` component: sticky sidebar (xl+ screens) that extracts H1/H2/H3
+    from markdown source (skipping code blocks), links to them with
+    slugified IDs, and highlights the active section on scroll.
+  - Heading indentation by level. Smooth scroll on click.
+  - PostDetailView uses custom react-markdown components to add IDs to
+    headings; `slugify` helper added to format.ts.
+  - Only renders when 2+ headings exist.
+- STYLING POLISH:
+  - `CursorGlow` — soft amber radial light follows cursor (rAF-throttled,
+    hidden on touch/reduced-motion, screen blend mode).
+  - Corner bracket accents on post cards (4 amber L-brackets that fade in
+    on hover — `.card-corner-tl/tr/bl/br`).
+  - Animated status sweep strip on header top edge (amber gradient that
+    sweeps left-to-right every 4s — `.board-status-sweep`).
+  - Fixed PostTOC lint error (setState-in-effect) by using `useMemo` for
+    heading extraction (pure derivation from prop).
+
+Verification (agent-browser):
+- Gate numbers: cards show "GATE 02", "GATE 12", "GATE 04" etc. ✓
+- Discover page: title + CATEGORY/SORT/TAGS filters + 9 article results ✓
+- Export: clicked "EXPORT MD" → "Exported as Markdown" toast + download ✓
+- TOC: post detail shows "ON THIS DEPARTURE" with heading links, heading
+  IDs present (2 headings), cursor glow element present ✓
+- Corner brackets + status sweep on header present ✓
+- VLM re-rated visual polish 8/10, confirmed GATE overlays + corner
+  brackets + Discover nav ✓
+- 0 console/runtime errors ✓
+- Lint: 0 errors, 12 cosmetic unused-eslint-disable warnings ✓
+
+Stage Summary:
+- Platform now has: gate number overlays on cards, a Discovery browse
+  page, reading-list export (MD + JSON), a post table of contents
+  sidebar with scroll-spy, cursor glow, corner bracket card accents,
+  and an animated header status sweep.
+- All prior features remain functional (author dashboard, recently
+  viewed, tag filtering, bookmarks, follows, likes, comment editing,
+  share, reading progress, related posts, sorting, search highlighting,
+  featured board, live clock, markdown toolbar, CRT scanlines, category
+  accents, ticker, boarding transition, admin dashboard, profiles,
+  noise texture, flip-clock footer, scroll-to-top).
+- Dev server stable. VLM rating: 8/10.
+
+Unresolved issues / risks:
+- None blocking.
+- Recommended next phase: cover-image upload (file-based), aged-paper
+  texture on card backgrounds (VLM suggestion), mechanical flip
+  animation on GATE numbers (VLM suggestion), email notifications on
+  comment replies, dark/light toggle, and a "station map" visual
+  sitemap.

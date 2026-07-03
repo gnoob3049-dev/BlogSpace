@@ -8,6 +8,7 @@ import { Footer } from '@/components/solari/Footer'
 import { BoardTicker } from '@/components/solari/BoardTicker'
 import { BoardingTransition } from '@/components/solari/BoardingTransition'
 import { ScrollToTop } from '@/components/solari/ScrollToTop'
+import { CursorGlow } from '@/components/solari/CursorGlow'
 import { HomeView } from '@/components/views/HomeView'
 import { PostDetailView } from '@/components/views/PostDetailView'
 import { PostEditorView } from '@/components/views/PostEditorView'
@@ -18,6 +19,7 @@ import { AdminDashboardView } from '@/components/views/AdminDashboardView'
 import { ProfileView } from '@/components/views/ProfileView'
 import { BookmarksView } from '@/components/views/BookmarksView'
 import { AuthorDashboardView } from '@/components/views/AuthorDashboardView'
+import { DiscoverView } from '@/components/views/DiscoverView'
 
 export default function Home() {
   const { route } = useRouter()
@@ -40,6 +42,7 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
       <BoardingTransition />
+      <CursorGlow />
       {/* Film grain noise overlay for analog texture */}
       <div className="noise-overlay" />
       {/* Ambient full-page glow */}
@@ -89,6 +92,8 @@ function RouteView({ route }: { route: Route }) {
       return <BookmarksView />
     case 'dashboard':
       return <AuthorDashboardView />
+    case 'discover':
+      return <DiscoverView />
     default:
       return <HomeView />
   }

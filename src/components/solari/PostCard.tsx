@@ -23,13 +23,19 @@ export function PostCard({ post, index = 0, searchQuery = '' }: { post: Post; in
 
   const mins = readingTime(post.content)
   const likeCount = post.likeCount ?? post._count?.likes ?? 0
+  // Deterministic "gate" number from post id (1-12) for the departure board theme
+  const gateNum = (post.id.split('').reduce((s, c) => s + c.charCodeAt(0), 0) % 12) + 1
 
   return (
     <article
-      className={`post-card display-panel cat-stripe cat-${post.category} cursor-pointer flex flex-col overflow-hidden`}
+      className={`post-card display-panel cat-stripe cat-${post.category} cursor-pointer flex flex-col overflow-hidden relative`}
       style={{ animationDelay: `${index * 60}ms` }}
       onClick={() => navigate({ name: 'post', id: post.id })}
     >
+      <span className="card-corner card-corner-tl" />
+      <span className="card-corner card-corner-tr" />
+      <span className="card-corner card-corner-bl" />
+      <span className="card-corner card-corner-br" />
       {/* Cover image as a "destination" tile */}
       <div className="relative h-40 overflow-hidden border-b border-[#333] bg-[#0a0a0a]">
         {post.coverImage ? (
@@ -50,6 +56,13 @@ export function PostCard({ post, index = 0, searchQuery = '' }: { post: Post; in
         <span className="absolute top-2 right-2 z-10 digit-housing px-2 py-0.5 text-[0.65rem] text-[#f5c265] tracking-widest">
           {timeStr}
         </span>
+        {/* gate number overlay */}
+        <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1 digit-housing px-1.5 py-0.5">
+          <span className="text-[0.45rem] text-amber-dim tracking-[0.2em] uppercase">GATE</span>
+          <span className="text-[0.7rem] text-[#f5c265] text-amber-glow tabular-nums tracking-widest">
+            {String(gateNum).padStart(2, '0')}
+          </span>
+        </div>
       </div>
 
       <div className="flex flex-col flex-1 p-4 gap-3">

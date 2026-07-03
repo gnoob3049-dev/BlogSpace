@@ -16,10 +16,11 @@ import { BookmarkButton } from '@/components/solari/BookmarkButton'
 import { FollowButton } from '@/components/solari/FollowButton'
 import { ReadingProgress } from '@/components/solari/ReadingProgress'
 import { RelatedPosts } from '@/components/solari/RelatedPosts'
+import { PostTOC } from '@/components/solari/PostTOC'
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed'
 import { toast } from 'sonner'
 import { ArrowLeft, Clock, MessageSquare, Trash2, PenLine, Send, BookOpen, Check, X } from 'lucide-react'
-import { dateBoard, readingTime } from '@/lib/format'
+import { dateBoard, readingTime, slugify } from '@/lib/format'
 
 export function PostDetailView({ id }: { id: string }) {
   const { navigate } = useRouter()
@@ -223,12 +224,24 @@ export function PostDetailView({ id }: { id: string }) {
         </div>
       </DisplayPanel>
 
-      {/* Markdown body */}
-      <DisplayPanel className="p-5 sm:p-10">
-        <div className="prose prose-solari max-w-none">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
+      {/* Markdown body + TOC sidebar */}
+      <div className="flex gap-6">
+        <DisplayPanel className="p-5 sm:p-10 flex-1 min-w-0">
+          <div className="prose prose-solari max-w-none">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                h1: ({ children }) => <h1 id={slugify(String(children))}>{children}</h1>,
+                h2: ({ children }) => <h2 id={slugify(String(children))}>{children}</h2>,
+                h3: ({ children }) => <h3 id={slugify(String(children))}>{children}</h3>,
+              }}
+            >{post.content}</ReactMarkdown>
+          </div>
+        </DisplayPanel>
+        <div className="hidden xl:block w-56 shrink-0">
+          <PostTOC markdown={post.content} />
         </div>
-      </DisplayPanel>
+      </div>
 
       {/* Endorsement bar */}
       <DisplayPanel className="p-4 flex items-center justify-between gap-4 flex-wrap">
