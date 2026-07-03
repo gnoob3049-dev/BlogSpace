@@ -6,6 +6,7 @@ import { z } from 'zod'
 const createSchema = z.object({
   postId: z.string().min(1),
   text: z.string().min(1, 'Comment cannot be empty').max(1000, 'Comment too long'),
+  parentId: z.string().optional().nullable(),
 })
 
 export async function POST(req: NextRequest) {
@@ -22,15 +23,23 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     )
   }
-  const { postId, text } = parsed.data
+  const { postId, text, parentId } = parsed.data
 
   const post = await db.post.findUnique({ where: { id: postId } })
   if (!post) {
     return NextResponse.json({ error: 'Post not found' }, { status: 404 })
   }
 
+  // Validate parent comment if provided
+  if (parentId) {
+    const parent = await db.comment.findUnique({ where: { id: parentId } })
+    if (!parent || parent.postId !== postId) {
+      return NextResponse.json({ error: 'Invalid parent comment' }, { status: 400 })
+    }
+  }
+
   const comment = await db.comment.create({
-    data: { postId, authorId: session.id, text },
+    data: { postId, authorId: session.id, text, parentId: parentId || null },
     include: {
       author: { select: { id: true, name: true, avatarUrl: true } },
     },

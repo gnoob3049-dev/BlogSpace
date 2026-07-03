@@ -671,3 +671,84 @@ Unresolved issues / risks:
   notifications on comment replies, dark/light toggle, post series/
   collections, comment threading/replies, and a "now boarding" live
   activity feed.
+
+---
+
+Task ID: 16 (cron review round 9)
+Agent: main (Z.ai Code) — webDevReview cron
+Task: QA the existing platform, then add features + styling polish per the
+"improve styling / add more features" mandate.
+
+Work Log:
+- Reviewed worklog (rounds 1-8 complete; platform stable, 0 errors).
+- QA via agent-browser: home, leaderboard (CONDUCTORS + podium + table).
+  Result: 0 errors.
+- NEW FEATURE — "Now Boarding" Live Activity Feed:
+  - `GET /api/activity?limit=N` endpoint: aggregates recent posts,
+    comments, likes, follows, bookmarks across the platform into a
+    unified activity stream sorted by createdAt.
+  - `ActivityFeed` component: "NOW BOARDING" header with blinking radio
+    icon + LIVE status. Scrollable feed with per-item type icon
+    (color-coded: FileText=blue, MessageSquare=green, Heart=pink,
+    UserPlus=yellow, Bookmark=orange), user avatar+name (links to
+    profile), action label, target title (links to post), time-ago.
+    Auto-refreshes every 30s.
+  - Placed at bottom of home page.
+- NEW FEATURE — Comment Threading / Replies:
+  - Added `parentId` + self-referential `parent`/`replies` relations to
+    Comment model (ran db:push).
+  - Updated `POST /api/comments` to accept `parentId` (validates parent
+    exists + belongs to same post).
+  - Updated `GET /api/posts/[id]` to fetch only top-level comments
+    (parentId: null) with nested replies included (ordered asc).
+  - Updated Comment type with `parentId` + `replies?`.
+  - `CommentRow` component rewritten: REPLY button toggles inline reply
+    form, nested replies displayed with left border + smaller avatars.
+    Reply handler adds reply to correct parent's replies array.
+  - Edit handler updated to recurse into nested replies.
+- STYLING POLISH:
+  - `.nav-active-glow` — animated amber underline glow on active nav
+    buttons (pulsing gradient).
+  - `.stat-tile-glow` — subtle inner amber glow animation on stat tiles.
+  - `.live-pulse` — scale/opacity pulse for live activity indicators.
+  - Activity type icons are color-coded per type (blue/green/pink/
+    yellow/orange) for visual hierarchy.
+- Fixed Prisma client cache by restarting dev server after Comment
+  schema change.
+
+Verification (agent-browser):
+- Activity feed: "NOW BOARDING" section present at bottom of home with
+  avatars, action labels (COMMENTED/FOLLOWED/PUBLISHED/ENDORSED), and
+  time-ago stamps ✓
+- Comment replies: logged in as Ada → opened post → clicked REPLY on
+  comment → reply form appeared → typed reply → submitted → "Reply
+  posted" toast + nested reply visible ✓
+- VLM re-rated visual polish 8/10, confirmed NOW BOARDING feed with
+  avatars, labels, timestamps ✓
+- 0 console/runtime errors ✓
+- Lint: 0 errors, 14 cosmetic unused-eslint-disable warnings ✓
+
+Stage Summary:
+- Platform now has: a "Now Boarding" live activity feed aggregating all
+  platform activity (posts/comments/likes/follows/bookmarks) with
+  auto-refresh, and comment threading with nested replies + inline reply
+  forms.
+- All prior features remain functional (author leaderboard, word of the
+  day, reading progress with section markers, empty state illustrations,
+  enhanced toasts, board-shimmer skeletons, mechanical flip gate numbers,
+  aged-paper texture, station map, keyboard shortcuts + help overlay,
+  print stylesheet, gate overlays, discover page, reading-list export,
+  TOC sidebar, cursor glow, corner brackets, header sweep, author
+  dashboard, recently viewed, tag filtering, bookmarks, follows, likes,
+  comment editing, share, related posts, sorting, search highlighting,
+  featured board, live clock, markdown toolbar, CRT scanlines, category
+  accents, ticker, boarding transition, admin dashboard, profiles,
+  noise texture, flip-clock footer, scroll-to-top).
+- Dev server stable. VLM rating: 8/10.
+
+Unresolved issues / risks:
+- None blocking.
+- Recommended next phase: cover-image upload (file-based), email
+  notifications on comment replies, dark/light toggle, post series/
+  collections, @mentions in comments, and a "popular this week" trending
+  widget.

@@ -19,7 +19,7 @@ import { RelatedPosts } from '@/components/solari/RelatedPosts'
 import { PostTOC } from '@/components/solari/PostTOC'
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed'
 import { toast } from 'sonner'
-import { ArrowLeft, Clock, MessageSquare, Trash2, PenLine, Send, BookOpen, Check, X } from 'lucide-react'
+import { ArrowLeft, Clock, MessageSquare, Trash2, PenLine, Send, BookOpen, Check, X, MessageCircle } from 'lucide-react'
 import { dateBoard, readingTime, slugify } from '@/lib/format'
 
 export function PostDetailView({ id }: { id: string }) {
@@ -105,14 +105,37 @@ export function PostDetailView({ id }: { id: string }) {
   const handleEditComment = async (commentId: string, newText: string) => {
     try {
       const res = await api.updateComment(commentId, newText)
-      setPost((prev) =>
-        prev
-          ? { ...prev, comments: prev.comments.map((c) => (c.id === commentId ? res.comment : c)) }
-          : prev,
-      )
+      setPost((prev) => {
+        if (!prev) return prev
+        const mapComment = (c: Comment): Comment =>
+          c.id === commentId ? res.comment : { ...c, replies: c.replies?.map(mapComment) }
+        return { ...prev, comments: prev.comments.map(mapComment) }
+      })
       toast.success('Comment updated')
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Failed to update comment')
+    }
+  }
+
+  const handleReply = async (parentId: string, text: string) => {
+    if (!user) {
+      toast.error('Please log in to reply')
+      navigate({ name: 'login' })
+      return
+    }
+    try {
+      const res = await api.addComment({ postId: id, text, parentId })
+      setPost((prev) => {
+        if (!prev) return prev
+        const addReply = (c: Comment): Comment =>
+          c.id === parentId
+            ? { ...c, replies: [...(c.replies ?? []), res.comment] }
+            : { ...c, replies: c.replies?.map(addReply) }
+        return { ...prev, comments: prev.comments.map(addReply) }
+      })
+      toast.success('Reply posted')
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to post reply')
     }
   }
 
@@ -316,8 +339,10 @@ export function PostDetailView({ id }: { id: string }) {
                 comment={c}
                 canDelete={!!user && (user.id === c.authorId || user.role === 'admin')}
                 canEdit={!!user && user.id === c.authorId}
+                canReply={!!user}
                 onDelete={() => handleDeleteComment(c.id)}
                 onEdit={(text) => handleEditComment(c.id, text)}
+                onReply={(text) => handleReply(c.id, text)}
               />
             ))
           )}
@@ -334,19 +359,25 @@ function CommentRow({
   comment,
   canDelete,
   canEdit,
+  canReply,
   onDelete,
   onEdit,
+  onReply,
 }: {
   comment: Comment
   canDelete: boolean
   canEdit: boolean
+  canReply: boolean
   onDelete: () => void
   onEdit: (text: string) => Promise<void>
+  onReply: (text: string) => Promise<void>
 }) {
   const { navigate } = useRouter()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(comment.text)
   const [saving, setSaving] = useState(false)
+  const [showReplyForm, setShowReplyForm] = useState(false)
+  const [replyText, setReplyText] = useState('')
 
   const startEdit = () => {
     setDraft(comment.text)
@@ -366,7 +397,15 @@ function CommentRow({
     setEditing(false)
   }
 
+  const submitReply = async () => {
+    if (!replyText.trim()) return
+    await onReply(replyText.trim())
+    setReplyText('')
+    setShowReplyForm(false)
+  }
+
   const isEdited = comment.updatedAt !== comment.createdAt
+  const replies = comment.replies ?? []
 
   return (
     <DisplayPanel className="p-4">
@@ -421,6 +460,75 @@ function CommentRow({
             </div>
           ) : (
             <p className="text-[#c9a452] text-sm leading-relaxed whitespace-pre-wrap break-words">{comment.text}</p>
+          )}
+          {/* Reply button */}
+          {!editing && canReply && (
+            <button
+              onClick={() => setShowReplyForm((s) => !s)}
+              className="mt-2 inline-flex items-center gap-1 text-[0.6rem] text-amber-dim hover:text-[#e8a840] tracking-widest uppercase transition-colors"
+            >
+              <MessageCircle className="w-3 h-3" />
+              {showReplyForm ? 'CANCEL' : 'REPLY'}
+            </button>
+          )}
+          {/* Reply form */}
+          {showReplyForm && (
+            <div className="mt-2 space-y-2">
+              <SolariTextarea
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                rows={2}
+                placeholder={`REPLY TO ${comment.author.name.toUpperCase()}...`}
+                autoFocus
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  onClick={() => { setShowReplyForm(false); setReplyText('') }}
+                  className="flap-button !px-2.5 !py-1.5 text-[0.6rem] uppercase inline-flex items-center gap-1"
+                >
+                  <X className="w-3 h-3" /> Cancel
+                </button>
+                <button
+                  onClick={submitReply}
+                  className="flap-button !px-2.5 !py-1.5 text-[0.6rem] uppercase !bg-[#241d0a] !text-[#f5c265] !border-[#5a4a20] inline-flex items-center gap-1"
+                  disabled={!replyText.trim()}
+                >
+                  <Send className="w-3 h-3" /> REPLY
+                </button>
+              </div>
+            </div>
+          )}
+          {/* Nested replies */}
+          {replies.length > 0 && (
+            <div className="mt-3 space-y-2 pl-4 border-l border-[#2a2a2a]">
+              {replies.map((r) => (
+                <div key={r.id} className="flex items-start gap-2">
+                  {r.author.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={r.author.avatarUrl} alt={r.author.name} className="w-6 h-6 solari-avatar object-cover shrink-0" />
+                  ) : (
+                    <span className="w-6 h-6 digit-housing flex items-center justify-center text-[0.6rem] text-[#e8a840] shrink-0">
+                      {r.author.name.slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <button
+                        onClick={() => navigate({ name: 'author', id: r.author.id })}
+                        className="text-[#e8a840] text-xs hover:opacity-80"
+                      >
+                        {r.author.name}
+                      </button>
+                      {r.updatedAt !== r.createdAt && (
+                        <span className="text-[0.45rem] text-amber-dim tracking-widest uppercase opacity-60">EDITED</span>
+                      )}
+                      <span className="text-[0.5rem] text-amber-dim tracking-wider">{dateBoard(r.createdAt)}</span>
+                    </div>
+                    <p className="text-[#b08a38] text-xs leading-relaxed whitespace-pre-wrap break-words">{r.text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
         {!editing && (canDelete || canEdit) && (

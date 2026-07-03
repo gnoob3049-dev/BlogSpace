@@ -47,9 +47,11 @@ export type Comment = {
   postId: string
   authorId: string
   text: string
+  parentId: string | null
   createdAt: string
   updatedAt: string
   author: PostAuthor
+  replies?: Comment[]
 }
 
 async function req<T>(url: string, options?: RequestInit): Promise<T> {
@@ -127,7 +129,7 @@ export const api = {
     req<{ authors: Array<SessionUser & { _count: { posts: number; followers: number } }> }>(`/api/users/me/following`),
 
   // COMMENTS
-  addComment: (body: { postId: string; text: string }) =>
+  addComment: (body: { postId: string; text: string; parentId?: string }) =>
     req<{ comment: Comment }>('/api/comments', { method: 'POST', body: JSON.stringify(body) }),
   updateComment: (id: string, text: string) =>
     req<{ comment: Comment }>(`/api/comments/${id}`, { method: 'PUT', body: JSON.stringify({ text }) }),
