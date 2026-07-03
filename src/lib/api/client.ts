@@ -101,8 +101,12 @@ export const api = {
     req<{ author: SessionUser; posts: Post[] }>(`/api/posts/author/${userId}`),
   featuredPosts: () =>
     req<{ posts: Post[] }>(`/api/posts/featured`),
+  trendingPosts: () =>
+    req<{ posts: Array<Post & { score: number }> }>(`/api/posts/trending`),
   listTags: () =>
     req<{ tags: { name: string; count: number }[] }>(`/api/posts/tags`),
+  searchUsers: (q: string) =>
+    req<{ users: Array<{ id: string; name: string; avatarUrl: string | null }> }>(`/api/users/search?q=${encodeURIComponent(q)}`),
   authorStats: () =>
     req<{ stats: { totalPosts: number; totalLikes: number; totalComments: number; totalBookmarks: number; followers: number }; topPosts: Array<{ id: string; title: string; category: string; coverImage: string | null; createdAt: string; likes: number; comments: number; bookmarks: number; score: number }>; categoryStats: Record<string, { posts: number; likes: number }> }>(`/api/author/stats`),
   toggleLike: (id: string) =>

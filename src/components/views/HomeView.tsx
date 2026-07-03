@@ -11,6 +11,7 @@ import { FeaturedBoard } from '@/components/solari/FeaturedBoard'
 import { RecentlyViewed } from '@/components/solari/RecentlyViewed'
 import { WordOfTheDay } from '@/components/solari/WordOfTheDay'
 import { ActivityFeed } from '@/components/solari/ActivityFeed'
+import { TrendingWidget } from '@/components/solari/TrendingWidget'
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed'
 import { SolariInput } from '@/components/solari/Inputs'
 import { Search, ChevronDown, Loader2, ArrowDownWideNarrow, Heart, MessageSquare, Clock } from 'lucide-react'
@@ -114,6 +115,9 @@ export function HomeView() {
 
       {/* FEATURED DEPARTURES — trending strip */}
       <FeaturedBoard />
+
+      {/* POPULAR THIS WEEK — trending widget */}
+      <TrendingWidget />
 
       {/* RECENTLY VIEWED — history trail */}
       <RecentlyViewed posts={recent} onClear={clearRecent} />

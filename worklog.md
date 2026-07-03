@@ -752,3 +752,83 @@ Unresolved issues / risks:
   notifications on comment replies, dark/light toggle, post series/
   collections, @mentions in comments, and a "popular this week" trending
   widget.
+
+---
+
+Task ID: 17 (cron review round 10)
+Agent: main (Z.ai Code) — webDevReview cron
+Task: QA the existing platform, then add features + styling polish per the
+"improve styling / add more features" mandate.
+
+Work Log:
+- Reviewed worklog (rounds 1-9 complete; platform stable, 0 errors).
+- QA via agent-browser: home (activity feed), leaderboard. 0 errors.
+- NEW FEATURE — "Popular This Week" Trending Widget:
+  - `GET /api/posts/trending` endpoint: returns top 5 posts by engagement
+    score (likes×3 + comments×2 + bookmarks) from the last 7 days, with
+    fallback to all posts if <3 recent.
+  - `TrendingWidget` component: "POPULAR THIS WEEK" header with flame
+    icon (flame-glow animation) + HOT status. Each post shows rank badge,
+    category tag, title, and an amber gradient engagement bar proportional
+    to score. Like/comment counts on the right.
+  - Placed on home between FeaturedBoard and RecentlyViewed.
+- NEW FEATURE — @Mentions in Comments:
+  - `GET /api/users/search?q=` endpoint: returns up to 5 users matching
+    a name query (for autocomplete).
+  - `MentionTextarea` component: wraps textarea with @mention detection.
+    When user types "@" followed by characters, shows a dropdown of
+    matching users (debounced 150ms). Arrow keys navigate, Enter/Tab
+    selects, Escape cancels. Inserts "@name " into text.
+  - `RenderCommentText` helper: splits comment text by @mention pattern
+    and renders mentions as amber links that navigate to the user's
+    profile (searches by name, then navigates).
+  - Integrated into main comment form + reply form in PostDetailView.
+    All comment text (top-level + nested replies) rendered with
+    RenderCommentText for mention highlighting.
+- STYLING POLISH:
+  - `.activity-item` — staggered slide-in fade animation for activity
+    feed items.
+  - `.flame-glow` — pulsing drop-shadow on the trending flame icon.
+  - `.thread-connector` — gradient connector line for nested comment
+    replies.
+  - Mobile nav improvements — horizontal scrollable nav on small screens
+    (no wrap, hidden scrollbar, nowrap buttons).
+- Fixed MentionTextarea lint error (setState-in-effect) by deferring
+  the empty-query setUsers with requestAnimationFrame.
+
+Verification (agent-browser):
+- Trending widget: "POPULAR THIS WEEK" present with engagement bars +
+  flame icon ✓
+- @mentions: logged in as Ada → opened post → typed "@hi" in comment
+  form → autocomplete dropdown showed "Hideo Tanaka" → clicked to insert
+  → "@Hideo Tanaka" inserted → posted comment → "Comment posted" toast
+  + mention visible as amber link ✓
+- VLM re-rated visual polish 8/10, confirmed POPULAR THIS WEEK widget
+  with engagement bars + flame icon ✓
+- 0 console/runtime errors ✓
+- Lint: 0 errors, 14 cosmetic unused-eslint-disable warnings ✓
+
+Stage Summary:
+- Platform now has: a "Popular This Week" trending widget with engagement
+  bars, and @mentions in comments with autocomplete dropdown + clickable
+  mention links.
+- All prior features remain functional (now boarding activity feed,
+  comment threading/replies, author leaderboard, word of the day,
+  reading progress with section markers, empty state illustrations,
+  enhanced toasts, board-shimmer skeletons, mechanical flip gate numbers,
+  aged-paper texture, station map, keyboard shortcuts + help overlay,
+  print stylesheet, gate overlays, discover page, reading-list export,
+  TOC sidebar, cursor glow, corner brackets, header sweep, author
+  dashboard, recently viewed, tag filtering, bookmarks, follows, likes,
+  comment editing, share, related posts, sorting, search highlighting,
+  featured board, live clock, markdown toolbar, CRT scanlines, category
+  accents, ticker, boarding transition, admin dashboard, profiles,
+  noise texture, flip-clock footer, scroll-to-top).
+- Dev server stable. VLM rating: 8/10.
+
+Unresolved issues / risks:
+- None blocking.
+- Recommended next phase: cover-image upload (file-based), email
+  notifications on comment replies, dark/light toggle, post series/
+  collections, comment reactions (emoji), and a "reading streak" gamification
+  tracker.

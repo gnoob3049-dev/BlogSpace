@@ -1070,3 +1070,62 @@ html {
   animation: live-pulse 1.5s ease-in-out infinite;
 }
 
+/* ============================================================
+   COMMENT THREAD — connector lines for nested replies
+   ============================================================ */
+.thread-connector {
+  position: relative;
+}
+.thread-connector::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 50%;
+  width: 1px;
+  background: linear-gradient(to bottom, #4a3a16, transparent);
+}
+
+/* ============================================================
+   ACTIVITY FEED — staggered fade-in for items
+   ============================================================ */
+@keyframes activity-slide-in {
+  0% { opacity: 0; transform: translateX(-8px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.activity-item {
+  animation: activity-slide-in 0.3s ease-out both;
+}
+
+/* ============================================================
+   TRENDING BAR — flame glow animation
+   ============================================================ */
+@keyframes flame-glow {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(217, 119, 87, 0.4)); }
+  50% { filter: drop-shadow(0 0 5px rgba(217, 119, 87, 0.7)); }
+}
+.flame-glow {
+  animation: flame-glow 2s ease-in-out infinite;
+}
+
+/* ============================================================
+   MOBILE NAV — compact scrollable nav on small screens
+   ============================================================ */
+@media (max-width: 640px) {
+  header nav {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  header nav::-webkit-scrollbar {
+    display: none;
+  }
+  header nav {
+    flex-wrap: nowrap !important;
+  }
+  header nav .flap-button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+

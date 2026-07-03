@@ -71,7 +71,7 @@ export function ActivityFeed() {
               return (
                 <div
                   key={a.id}
-                  className="flex items-center gap-3 p-2.5 border-b border-[#232323] last:border-b-0 hover:bg-[#1a1a1a] transition-colors group"
+                  className="activity-item flex items-center gap-3 p-2.5 border-b border-[#232323] last:border-b-0 hover:bg-[#1a1a1a] transition-colors group"
                   style={{ animationDelay: `${i * 30}ms` }}
                 >
                   {/* Type icon */}

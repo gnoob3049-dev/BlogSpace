@@ -10,6 +10,7 @@ import { DisplayPanel, GrooveDivider, StatusDot } from '@/components/solari/Disp
 import { FlapButton } from '@/components/solari/FlapButton'
 import { FlapText, FlapScramble } from '@/components/solari/FlapText'
 import { SolariInput, SolariTextarea, SolariLabel } from '@/components/solari/Inputs'
+import { MentionTextarea, RenderCommentText } from '@/components/solari/MentionTextarea'
 import { LikeButton } from '@/components/solari/LikeButton'
 import { ShareButton } from '@/components/solari/ShareButton'
 import { BookmarkButton } from '@/components/solari/BookmarkButton'
@@ -302,11 +303,11 @@ export function PostDetailView({ id }: { id: string }) {
         {user ? (
           <DisplayPanel className="p-4 mb-4">
             <SolariLabel>LEAVE A COMMENT — {user.name.toUpperCase()}</SolariLabel>
-            <SolariTextarea
+            <MentionTextarea
               value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
+              onChange={setCommentText}
               rows={3}
-              placeholder="WRITE YOUR MESSAGE..."
+              placeholder="WRITE YOUR MESSAGE... USE @ TO MENTION"
             />
             <div className="flex justify-end mt-3">
               <FlapButton size="sm" variant="accent" onClick={handleComment} disabled={posting}>
@@ -459,7 +460,7 @@ function CommentRow({
               </div>
             </div>
           ) : (
-            <p className="text-[#c9a452] text-sm leading-relaxed whitespace-pre-wrap break-words">{comment.text}</p>
+            <p className="text-[#c9a452] text-sm leading-relaxed whitespace-pre-wrap break-words"><RenderCommentText text={comment.text} /></p>
           )}
           {/* Reply button */}
           {!editing && canReply && (
@@ -474,12 +475,11 @@ function CommentRow({
           {/* Reply form */}
           {showReplyForm && (
             <div className="mt-2 space-y-2">
-              <SolariTextarea
+              <MentionTextarea
                 value={replyText}
-                onChange={(e) => setReplyText(e.target.value)}
+                onChange={setReplyText}
                 rows={2}
-                placeholder={`REPLY TO ${comment.author.name.toUpperCase()}...`}
-                autoFocus
+                placeholder={`REPLY TO ${comment.author.name.toUpperCase()}... USE @ TO MENTION`}
               />
               <div className="flex justify-end gap-2">
                 <button
@@ -524,7 +524,7 @@ function CommentRow({
                       )}
                       <span className="text-[0.5rem] text-amber-dim tracking-wider">{dateBoard(r.createdAt)}</span>
                     </div>
-                    <p className="text-[#b08a38] text-xs leading-relaxed whitespace-pre-wrap break-words">{r.text}</p>
+                    <p className="text-[#b08a38] text-xs leading-relaxed whitespace-pre-wrap break-words"><RenderCommentText text={r.text} /></p>
                   </div>
                 </div>
               ))}
