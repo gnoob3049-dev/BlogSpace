@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, type Post } from '@/lib/api/client'
 import { useRouter } from '@/store/router'
 import { useAuth, isAuthor } from '@/store/auth'
@@ -8,6 +8,7 @@ import { DisplayPanel, GrooveDivider, StatusDot } from '@/components/solari/Disp
 import { FlapButton } from '@/components/solari/FlapButton'
 import { FlapText } from '@/components/solari/FlapText'
 import { SolariInput, SolariTextarea, SolariLabel } from '@/components/solari/Inputs'
+import { MarkdownToolbar } from '@/components/solari/MarkdownToolbar'
 import { toast } from 'sonner'
 import { ArrowLeft, Save, Loader2, Eye } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
@@ -27,6 +28,7 @@ export function PostEditorView({ postId }: { postId?: string }) {
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(isEditing)
   const [showPreview, setShowPreview] = useState(false)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     if (!isAuthor(user)) return
@@ -198,12 +200,17 @@ export function PostEditorView({ postId }: { postId?: string }) {
                 </div>
               </DisplayPanel>
             ) : (
-              <SolariTextarea
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                rows={14}
-                placeholder={'# Heading\n\nWrite your post in **markdown**...\n\n- list item\n- another item'}
-              />
+              <div className="border border-[#333]">
+                <MarkdownToolbar value={content} onChange={setContent} textareaRef={textareaRef} />
+                <SolariTextarea
+                  ref={textareaRef}
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  rows={14}
+                  className="!border-0 !rounded-none"
+                  placeholder={'# Heading\n\nWrite your post in **markdown**...\n\n- list item\n- another item'}
+                />
+              </div>
             )}
           </div>
 

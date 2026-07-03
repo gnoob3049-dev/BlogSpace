@@ -13,6 +13,7 @@ const updateSchema = z.object({
 export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   await ensureSeed()
   const { id } = await ctx.params
+  const session = await getSession()
   const post = await db.post.findUnique({
     where: { id },
     include: {
@@ -23,12 +24,21 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
           author: { select: { id: true, name: true, avatarUrl: true } },
         },
       },
+      _count: { select: { comments: true, likes: true } },
+      ...(session ? { likes: { where: { userId: session.id }, select: { id: true } } } : {}),
     },
   })
   if (!post) {
     return NextResponse.json({ error: 'Post not found' }, { status: 404 })
   }
-  return NextResponse.json({ post })
+  const { likes, ...rest } = post
+  return NextResponse.json({
+    post: {
+      ...rest,
+      likeCount: rest._count.likes,
+      liked: likes ? likes.length > 0 : false,
+    },
+  })
 }
 
 export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {

@@ -10,9 +10,10 @@ import { DisplayPanel, GrooveDivider, StatusDot } from '@/components/solari/Disp
 import { FlapButton } from '@/components/solari/FlapButton'
 import { FlapText, FlapScramble } from '@/components/solari/FlapText'
 import { SolariInput, SolariTextarea, SolariLabel } from '@/components/solari/Inputs'
+import { LikeButton } from '@/components/solari/LikeButton'
 import { toast } from 'sonner'
-import { ArrowLeft, Clock, MessageSquare, Trash2, PenLine, Send } from 'lucide-react'
-import { dateBoard } from '@/lib/format'
+import { ArrowLeft, Clock, MessageSquare, Trash2, PenLine, Send, BookOpen } from 'lucide-react'
+import { dateBoard, readingTime } from '@/lib/format'
 
 export function PostDetailView({ id }: { id: string }) {
   const { navigate } = useRouter()
@@ -160,6 +161,10 @@ export function PostDetailView({ id }: { id: string }) {
                 {dateBoard(post.createdAt)}
               </span>
               <span className="inline-flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5" />
+                {readingTime(post.content)} MIN READ
+              </span>
+              <span className="inline-flex items-center gap-1.5">
                 <MessageSquare className="w-3.5 h-3.5" />
                 {post.comments.length}
               </span>
@@ -177,6 +182,26 @@ export function PostDetailView({ id }: { id: string }) {
       <DisplayPanel className="p-5 sm:p-10">
         <div className="prose prose-solari max-w-none">
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
+        </div>
+      </DisplayPanel>
+
+      {/* Endorsement bar */}
+      <DisplayPanel className="p-4 flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-3">
+          <StatusDot label="ENDORSE THIS DEPARTURE" />
+        </div>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 text-[0.7rem] text-amber-dim tracking-widest uppercase">
+            <MessageSquare className="w-3.5 h-3.5" />
+            {post.comments.length} NOTES
+          </div>
+          <div className="h-6 w-px bg-[#333]" />
+          <LikeButton
+            postId={post.id}
+            initialLiked={!!post.liked}
+            initialCount={post.likeCount ?? 0}
+            size="md"
+          />
         </div>
       </DisplayPanel>
 

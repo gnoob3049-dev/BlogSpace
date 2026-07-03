@@ -23,6 +23,7 @@ model User {
 
   posts    Post[]
   comments Comment[]
+  likes    Like[]
 }
 
 model Post {
@@ -37,6 +38,7 @@ model Post {
 
   author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
   comments Comment[]
+  likes    Like[]
 
   @@index([authorId])
   @@index([category])
@@ -53,5 +55,18 @@ model Comment {
   post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
+  @@index([postId])
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
   @@index([postId])
 }

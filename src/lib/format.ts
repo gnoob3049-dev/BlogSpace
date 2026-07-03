@@ -1,3 +1,12 @@
+/** Estimate reading time in minutes from markdown content (~200 wpm). */
+export function readingTime(content: string): number {
+  const words = content
+    .replace(/[#>*`_~\-\[\]!]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean).length
+  return Math.max(1, Math.round(words / 200))
+}
+
 /** Format a date like a departure board entry: "14:32 · 03 NOV" */
 export function dateBoard(iso: string | Date) {
   const d = typeof iso === 'string' ? new Date(iso) : iso

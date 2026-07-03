@@ -22,6 +22,8 @@ export async function GET(req: NextRequest) {
   if (search) where.title = { contains: search }
   if (category && category !== 'All') where.category = category
 
+  const session = await getSession()
+
   const [total, posts] = await Promise.all([
     db.post.count({ where }),
     db.post.findMany({
@@ -31,13 +33,21 @@ export async function GET(req: NextRequest) {
       take: limit,
       include: {
         author: { select: { id: true, name: true, avatarUrl: true, bio: true } },
-        _count: { select: { comments: true } },
+        _count: { select: { comments: true, likes: true } },
+        ...(session ? { likes: { where: { userId: session.id }, select: { id: true } } } : {}),
       },
     }),
   ])
 
+  // shape the response: add `liked` + `likeCount`
+  const shaped = posts.map(({ likes, ...p }) => ({
+    ...p,
+    likeCount: p._count.likes,
+    liked: likes ? likes.length > 0 : false,
+  }))
+
   return NextResponse.json({
-    posts,
+    posts: shaped,
     total,
     page,
     limit,

@@ -29,7 +29,9 @@ export type Post = {
   createdAt: string
   updatedAt: string
   author: PostAuthor
-  _count?: { comments: number }
+  _count?: { comments: number; likes?: number }
+  likeCount?: number
+  liked?: boolean
 }
 
 export type PostWithComments = Post & {
@@ -89,6 +91,10 @@ export const api = {
     req<{ ok: true }>(`/api/posts/${id}`, { method: 'DELETE' }),
   postsByAuthor: (userId: string) =>
     req<{ author: SessionUser; posts: Post[] }>(`/api/posts/author/${userId}`),
+  featuredPosts: () =>
+    req<{ posts: Post[] }>(`/api/posts/featured`),
+  toggleLike: (id: string) =>
+    req<{ liked: boolean; count: number }>(`/api/posts/${id}/like`, { method: 'POST' }),
 
   // COMMENTS
   addComment: (body: { postId: string; text: string }) =>

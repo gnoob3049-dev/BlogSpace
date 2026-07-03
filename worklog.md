@@ -89,3 +89,88 @@ Unresolved issues / risks:
 - Recommended next phase: add a "featured/trending" board row on home,
   reading-time estimate, post likes/reactions, and a live clock tile in
   the header that flips each minute.
+
+---
+
+Task ID: 9 (cron review round 2)
+Agent: main (Z.ai Code) — webDevReview cron
+Task: QA the existing platform, then add features + styling polish per the
+"improve styling / add more features" mandate.
+
+Work Log:
+- Reviewed worklog (round 1 fully built + verified).
+- QA via agent-browser: home, search ("coffee" → 1 result), empty state
+  ("NO DEPARTURES FOUND"), register flow (new author "Nikola Tesla"),
+  mobile (375x812) + desktop (1440x900) screenshots, VLM analysis.
+  Result: 0 console/runtime errors; mobile responsive; rated 7/10 with
+  3 suggested improvements (more flip animation, texture, color grading).
+- NEW FEATURE — Post Likes / Endorsements:
+  - Added `Like` Prisma model (postId + userId, unique pair).
+  - `POST /api/posts/[id]/like` toggle endpoint (auth required).
+  - Updated `GET /api/posts` + `GET /api/posts/[id]` to return
+    `likeCount` + `liked` (per current session).
+  - `LikeButton` component (optimistic toggle, heart icon fills when
+    liked, prompts login if anonymous).
+  - Likes on every PostCard footer + a prominent "ENDORSE THIS
+    DEPARTURE" bar after the markdown body on detail pages.
+- NEW FEATURE — Live Clock in header:
+  - `LiveClock` component renders HH:MM in flap-style digit housings,
+    aligns to the next minute boundary and re-flips each minute.
+  - Visible on md+ screens in the header nav row.
+- NEW FEATURE — Reading time estimate:
+  - `readingTime()` helper (~200 wpm). Shown on PostCard ("Xm") and
+    PostDetail ("X MIN READ") meta rows.
+- NEW FEATURE — Featured/Trending board row:
+  - `GET /api/posts/featured` returns top 3 by (likes×2 + comments).
+  - `FeaturedBoard` component: numbered (01/02/03) cards with category
+    tag, title, like/comment counts, author, arrow. Shown on home
+    between hero and search bar.
+- NEW FEATURE — Markdown editor toolbar:
+  - `MarkdownToolbar` with 10 actions (H1, H2, Bold, Italic, Strike,
+    Bullet list, Numbered list, Blockquote, Inline code, Link).
+  - Operates on textarea selection; inserts correct markdown syntax and
+    re-selects the inserted token. Integrated into PostEditorView.
+- STYLING POLISH:
+  - CRT scanline overlay (`.crt-scanlines`) + vignette (`.crt-vignette`)
+    on the hero panel — subtle moving scanlines for analog feel.
+  - Per-category accent tints: Tech=blue, Lifestyle=orange,
+    Education=green, Design=pink, Travel=yellow — applied to category
+    tags + a glowing left stripe (`.cat-stripe`) on each card.
+  - `BoardTicker` — a scrolling schedule marquee under the header
+    showing recent departures (time ▸ title · category · GATE N), pauses
+    on hover. Adds authentic station atmosphere.
+  - Flap-shine top-highlight utility class.
+- Fixed invalid `eslint` key in next.config.ts (Next 16 rejects it).
+- Recovered dev server after Prisma client regeneration required a full
+  process restart (db:push + db:generate updates node_modules but the
+  running next-server caches the old client; restarted via detached
+  subshell `bun run dev`).
+
+Verification (agent-browser):
+- Featured board shows top 3 trending posts with counts ✓
+- Like button toggles Like→Unlike, count updates on card + featured ✓
+- Post detail shows "MIN READ", endorsement bar with "NOTES" + like ✓
+- Markdown toolbar: selecting "some" + Bold → `**some**` inserted ✓
+- Live clock, ticker marquee, scanlines, category colors all present ✓
+- VLM re-rated visual polish 8/10 (up from 7/10), confirmed all 5
+  enhancements visible and "nostalgic yet modern" ✓
+- 0 console/runtime errors ✓
+
+Stage Summary:
+- Platform now has: likes/endorsements, featured trending row, live
+  clock, reading times, markdown toolbar, CRT scanlines, per-category
+  color accents, and a scrolling schedule ticker.
+- All original features remain functional (verified: search, empty
+  states, register, login, write/edit, comments, admin dashboard).
+- Lint: 0 errors, 10 cosmetic unused-eslint-disable warnings.
+- Dev server stable (PID-tracked, detached subshell).
+
+Unresolved issues / risks:
+- Dev server must be restarted manually if Prisma schema changes again
+  (Turbopack caches the Prisma client in the running process). The
+  system's start.sh does not auto-restart the main dev server. Mitigation:
+  run `bun run db:push` then restart `bun run dev` in a detached subshell.
+- Recommended next phase: cover-image upload (file-based, not just URL),
+  post sharing/copy-link, comment edit (currently delete-only), sort
+  options on home (newest/most-liked/most-commented), and a "now
+  boarding" animated flap transition when navigating between routes.

@@ -551,3 +551,114 @@
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 0 8px rgba(232, 168, 64, 0.1);
   filter: sepia(0.5) saturate(1.3) hue-rotate(-10deg) brightness(0.95) contrast(1.05);
 }
+
+/* ============================================================
+   CRT SCANLINE OVERLAY — subtle moving scanlines over displays
+   ============================================================ */
+.crt-scanlines {
+  position: relative;
+}
+.crt-scanlines::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.18) 2px,
+    rgba(0, 0, 0, 0.18) 3px
+  );
+  pointer-events: none;
+  z-index: 5;
+  mix-blend-mode: multiply;
+}
+/* faint vignette on display panels for a "curved glass" feel */
+.crt-vignette::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ============================================================
+   PER-CATEGORY ACCENT TINTS — subtle left-border accent
+   ============================================================ */
+.cat-Tech { --cat-accent: #5a9fd4; }
+.cat-Lifestyle { --cat-accent: #d48a5a; }
+.cat-Education { --cat-accent: #7ad48a; }
+.cat-Design { --cat-accent: #d45a8a; }
+.cat-Travel { --cat-accent: #c4d45a; }
+
+.category-tag.cat-Tech { border-color: #2a4a5a; color: #7ab8d4; }
+.category-tag.cat-Lifestyle { border-color: #5a3a1a; color: #d4a05a; }
+.category-tag.cat-Education { border-color: #1a4a2a; color: #7ad48a; }
+.category-tag.cat-Design { border-color: #5a2a4a; color: #d45a9a; }
+.category-tag.cat-Travel { border-color: #4a4a1a; color: #c4d45a; }
+
+/* Category accent stripe on cards */
+.cat-stripe {
+  position: relative;
+}
+.cat-stripe::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--cat-accent, #e8a840);
+  box-shadow: 0 0 8px var(--cat-accent, #e8a840);
+  opacity: 0.7;
+  z-index: 6;
+}
+
+/* ============================================================
+   BOARD STRIP MARQUEE — a thin scrolling schedule ticker
+   ============================================================ */
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.board-ticker {
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+}
+.board-ticker-track {
+  display: inline-flex;
+  animation: marquee-scroll 40s linear infinite;
+  will-change: transform;
+}
+.board-ticker:hover .board-ticker-track {
+  animation-play-state: paused;
+}
+
+/* ============================================================
+   FLAP SHINE — a subtle top-highlight on flap cells
+   ============================================================ */
+.flap-shine {
+  position: relative;
+}
+.flap-shine::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 45%;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.04) 0%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+

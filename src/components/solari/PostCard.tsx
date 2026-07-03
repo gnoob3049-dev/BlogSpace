@@ -3,8 +3,10 @@
 import { useRouter } from '@/store/router'
 import type { Post } from '@/lib/api/client'
 import { DisplayPanel, StatusDot } from '@/components/solari/DisplayPanel'
-import { MessageSquare, Clock } from 'lucide-react'
+import { LikeButton } from '@/components/solari/LikeButton'
+import { MessageSquare, Clock, BookOpen } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { readingTime } from '@/lib/format'
 
 export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
   const { navigate } = useRouter()
@@ -18,9 +20,12 @@ export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
     .slice(0, 120)
     .trim()
 
+  const mins = readingTime(post.content)
+  const likeCount = post.likeCount ?? post._count?.likes ?? 0
+
   return (
     <article
-      className="post-card display-panel cursor-pointer flex flex-col overflow-hidden"
+      className={`post-card display-panel cat-stripe cat-${post.category} cursor-pointer flex flex-col overflow-hidden`}
       style={{ animationDelay: `${index * 60}ms` }}
       onClick={() => navigate({ name: 'post', id: post.id })}
     >
@@ -39,7 +44,7 @@ export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
           </div>
         )}
         {/* category tag */}
-        <span className="category-tag absolute top-2 left-2 z-10">{post.category}</span>
+        <span className={`category-tag cat-${post.category} absolute top-2 left-2 z-10`}>{post.category}</span>
         {/* time stamp like a departure time */}
         <span className="absolute top-2 right-2 z-10 digit-housing px-2 py-0.5 text-[0.65rem] text-[#f5c265] tracking-widest">
           {timeStr}
@@ -87,12 +92,19 @@ export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
               <Clock className="w-3 h-3" />
               {dateStr}
             </span>
+            <span className="inline-flex items-center gap-1">
+              <BookOpen className="w-3 h-3" />
+              {mins}m
+            </span>
             {typeof post._count?.comments === 'number' && (
               <span className="inline-flex items-center gap-1">
                 <MessageSquare className="w-3 h-3" />
                 {post._count.comments}
               </span>
             )}
+            <span onClick={(e) => e.stopPropagation()}>
+              <LikeButton postId={post.id} initialLiked={!!post.liked} initialCount={likeCount} />
+            </span>
           </div>
         </div>
       </div>

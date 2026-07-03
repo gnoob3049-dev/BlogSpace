@@ -5,6 +5,7 @@ import { useAuth, isAuthor, isAdmin } from '@/store/auth'
 import { FlapButton } from '@/components/solari/FlapButton'
 import { StatusDot } from '@/components/solari/DisplayPanel'
 import { FlapScramble } from '@/components/solari/FlapText'
+import { LiveClock } from '@/components/solari/LiveClock'
 import { Train, Home, PenLine, Shield, LogIn, LogOut, User as UserIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
@@ -59,7 +60,8 @@ export function Header() {
 
         {/* Nav */}
         <nav className="flex items-center gap-1.5 flex-wrap">
-          <StatusDot label="LIVE" className="hidden sm:inline-flex mr-1" />
+          <LiveClock className="mr-1 hidden md:inline-flex" />
+          <StatusDot label="LIVE" className="hidden lg:inline-flex" />
           {navItem(route.name === 'home', 'Home', <Home className="w-3.5 h-3.5" />, () => navigate({ name: 'home' }))}
           {isAuthor(user) &&
             navItem(route.name === 'write', 'Write', <PenLine className="w-3.5 h-3.5" />, () => navigate({ name: 'write' }))}

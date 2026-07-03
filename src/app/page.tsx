@@ -5,6 +5,7 @@ import { useRouter, type Route } from '@/store/router'
 import { useAuth } from '@/store/auth'
 import { Header } from '@/components/solari/Header'
 import { Footer } from '@/components/solari/Footer'
+import { BoardTicker } from '@/components/solari/BoardTicker'
 import { HomeView } from '@/components/views/HomeView'
 import { PostDetailView } from '@/components/views/PostDetailView'
 import { PostEditorView } from '@/components/views/PostEditorView'
@@ -44,6 +45,7 @@ export default function Home() {
       />
       <div className="relative z-10 flex flex-col flex-1">
         <Header />
+        <BoardTicker />
         <main className="flex-1">
           <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
             <RouteView route={route} />

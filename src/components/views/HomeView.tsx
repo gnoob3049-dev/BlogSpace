@@ -7,6 +7,7 @@ import { DisplayPanel, GrooveDivider, StatusDot } from '@/components/solari/Disp
 import { FlapButton } from '@/components/solari/FlapButton'
 import { FlapText, FlapScramble } from '@/components/solari/FlapText'
 import { DigitCounter } from '@/components/solari/DigitCounter'
+import { FeaturedBoard } from '@/components/solari/FeaturedBoard'
 import { SolariInput } from '@/components/solari/Inputs'
 import { Search, ChevronDown, Loader2 } from 'lucide-react'
 
@@ -64,7 +65,7 @@ export function HomeView() {
   return (
     <div className="space-y-8">
       {/* HERO — the departure board */}
-      <DisplayPanel glow className="px-5 py-8 sm:px-8 sm:py-12">
+      <DisplayPanel glow className="px-5 py-8 sm:px-8 sm:py-12 crt-scanlines crt-vignette">
         <div className="relative z-10">
           <div className="flex items-center justify-center gap-3 mb-5">
             <StatusDot label="NOW BOARDING" />
@@ -86,6 +87,9 @@ export function HomeView() {
       </DisplayPanel>
 
       <GrooveDivider />
+
+      {/* FEATURED DEPARTURES — trending strip */}
+      <FeaturedBoard />
 
       {/* SEARCH + FILTER BAR */}
       <div className="display-panel p-4">
