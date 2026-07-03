@@ -6,7 +6,7 @@ import { FlapButton } from '@/components/solari/FlapButton'
 import { StatusDot } from '@/components/solari/DisplayPanel'
 import { FlapScramble } from '@/components/solari/FlapText'
 import { LiveClock } from '@/components/solari/LiveClock'
-import { Train, Home, PenLine, Shield, LogIn, LogOut, User as UserIcon, Bookmark } from 'lucide-react'
+import { Train, Home, PenLine, Shield, LogIn, LogOut, User as UserIcon, Bookmark, BarChart3 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
 
@@ -67,6 +67,8 @@ export function Header() {
             navItem(route.name === 'bookmarks', 'Saved', <Bookmark className="w-3.5 h-3.5" />, () => navigate({ name: 'bookmarks' }))}
           {isAuthor(user) &&
             navItem(route.name === 'write', 'Write', <PenLine className="w-3.5 h-3.5" />, () => navigate({ name: 'write' }))}
+          {isAuthor(user) &&
+            navItem(route.name === 'dashboard', 'Stats', <BarChart3 className="w-3.5 h-3.5" />, () => navigate({ name: 'dashboard' }))}
           {isAdmin(user) &&
             navItem(route.name === 'admin', 'Admin', <Shield className="w-3.5 h-3.5" />, () => navigate({ name: 'admin' }))}
           {user && (

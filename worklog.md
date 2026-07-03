@@ -361,3 +361,85 @@ Unresolved issues / risks:
   email notifications on comment replies, dark/light toggle, author
   dashboard (stats on likes/bookmarks/followers received), tag-based
   filtering beyond categories, and a "recently viewed" history trail.
+
+---
+
+Task ID: 12 (cron review round 5)
+Agent: main (Z.ai Code) — webDevReview cron
+Task: QA the existing platform, then add features + styling polish per the
+"improve styling / add more features" mandate.
+
+Work Log:
+- Reviewed worklog (rounds 1-4 complete; platform stable, 0 errors).
+- QA via agent-browser: home (sort, featured, ticker, bookmarks nav),
+  login as author. Result: 0 errors.
+- NEW FEATURE — Author Dashboard (engagement stats):
+  - `GET /api/author/stats` endpoint: aggregates totalPosts, totalLikes,
+    totalComments, totalBookmarks, followers; returns top 5 posts by
+    engagement score (likes×2 + comments + bookmarks) + category
+    breakdown (posts + likes per category).
+  - `AuthorDashboardView` page: 5 stat cards with DigitCounter (Posts,
+    Likes, Comments, Bookmarks, Followers), "TOP DEPARTURES" ranked list
+    with per-post metrics, "BY CATEGORY" bar chart with amber gradient
+    bars proportional to post count.
+  - New `dashboard` route + "STATS" nav button in header (authors/admins
+    only) + route guard + boarding transition label "ENGAGEMENT".
+- NEW FEATURE — Recently Viewed history trail:
+  - `useRecentlyViewed` hook (localStorage-backed, max 6 items, lazy
+    init to avoid setState-in-effect). Tracks id, title, category,
+    coverImage, authorName, viewedAt.
+  - `RecentlyViewed` component: "RECENTLY VIEWED" section on home with
+    compact cards (category tag, time-ago, title, author, arrow) +
+    CLEAR button. Auto-hides when empty.
+  - PostDetailView calls `addRecent` when a post loads.
+- NEW FEATURE — Tag-based filtering:
+  - Added `tags` field (String?) to Post model. Ran db:push.
+  - `GET /api/posts/tags` endpoint returns all unique tags with counts.
+  - Updated `GET /api/posts` to accept `tag` query param (filters by
+    `tags contains`).
+  - Updated `POST /api/posts` + `PUT /api/posts/[id]` to accept `tags`.
+  - Tagged all 9 existing posts via migration script.
+  - Tag cloud UI on home: "TAGS" row with ALL + top 12 tags (each with
+    count badge), click to toggle filter. Active tag highlighted.
+  - Tags input field in PostEditorView (comma-separated).
+- STYLING POLISH:
+  - `ScrollToTop` floating flap button — appears after 400px scroll,
+    smooth scroll to top, flap-press animation on click.
+  - Fixed `useRecentlyViewed` lint error (setState-in-effect) by using
+    lazy useState initializer reading from localStorage.
+- Fixed Prisma client cache by restarting dev server after tags field
+  schema change.
+
+Verification (agent-browser):
+- Author dashboard: "STATS" nav → "AUTHOR DASHBOARD" with 5 stat cards
+  (3 posts, 1 like, 2 comments, 0 bookmarks, 0 followers), top 3
+  departures ranked, category breakdown (TECH 2P, LIFESTYLE 1P·1L) ✓
+- Tag filtering: clicked "COFFEE 2" → 2 posts shown (Slow Coffee,
+  Morning Rituals) ✓
+- Tag cloud visible with counts on home ✓
+- Recently viewed: opened "Designing for the Midnight Traveller" →
+  returned home → "RECENTLY VIEWED" section shows that post ✓
+- Scroll-to-top button present ✓
+- VLM re-rated visual polish 8/10, confirmed tag cloud + recently
+  viewed section ✓
+- 0 console/runtime errors ✓
+- Lint: 0 errors, 10 cosmetic unused-eslint-disable warnings ✓
+
+Stage Summary:
+- Platform now has: author engagement dashboard with stat cards + top
+  posts + category bar chart, recently viewed history trail
+  (localStorage-backed), tag-based filtering with tag cloud + tag input
+  in editor, and a scroll-to-top button.
+- All prior features remain functional (bookmarks, follows, likes,
+  comment editing, share, reading progress, related posts, sorting,
+  search highlighting, featured board, live clock, markdown toolbar,
+  CRT scanlines, category accents, ticker, boarding transition, admin
+  dashboard, profiles, noise texture, flip-clock footer).
+- Dev server stable. VLM rating: 8/10.
+
+Unresolved issues / risks:
+- None blocking.
+- Recommended next phase: cover-image upload (file-based), gate/platform
+  number overlay on post cards (VLM suggestion), email notifications on
+  comment replies, dark/light toggle, reading-list export, and a
+  "discovery" page combining tags + categories + sort.

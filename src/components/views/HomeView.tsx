@@ -8,6 +8,8 @@ import { FlapButton } from '@/components/solari/FlapButton'
 import { FlapText, FlapScramble } from '@/components/solari/FlapText'
 import { DigitCounter } from '@/components/solari/DigitCounter'
 import { FeaturedBoard } from '@/components/solari/FeaturedBoard'
+import { RecentlyViewed } from '@/components/solari/RecentlyViewed'
+import { useRecentlyViewed } from '@/hooks/use-recently-viewed'
 import { SolariInput } from '@/components/solari/Inputs'
 import { Search, ChevronDown, Loader2, ArrowDownWideNarrow, Heart, MessageSquare, Clock } from 'lucide-react'
 
@@ -31,6 +33,9 @@ export function HomeView() {
   const [category, setCategory] = useState('All')
   const [sort, setSort] = useState<SortMode>('newest')
   const [authors, setAuthors] = useState(0)
+  const [tags, setTags] = useState<{ name: string; count: number }[]>([])
+  const [activeTag, setActiveTag] = useState('')
+  const { recent, clearRecent } = useRecentlyViewed()
 
   const loadPosts = useCallback(async (p: number, reset = false) => {
     if (p === 1) setLoading(true)
@@ -41,6 +46,7 @@ export function HomeView() {
         limit: PAGE_SIZE,
         search: search || undefined,
         category: category === 'All' ? undefined : category,
+        tag: activeTag || undefined,
         sort,
       })
       setPosts((prev) => (reset || p === 1 ? res.posts : [...prev, ...res.posts]))
@@ -53,7 +59,7 @@ export function HomeView() {
       setLoading(false)
       setLoadingMore(false)
     }
-  }, [search, category, sort])
+  }, [search, category, sort, activeTag])
 
   useEffect(() => {
     const t = setTimeout(() => loadPosts(1, true), 200)
@@ -68,6 +74,11 @@ export function HomeView() {
         if (d?.users) setAuthors(d.users.filter((u: { role: string }) => u.role === 'author').length)
       })
       .catch(() => {})
+  }, [])
+
+  // fetch tags
+  useEffect(() => {
+    api.listTags().then((r) => setTags(r.tags)).catch(() => {})
   }, [])
 
   return (
@@ -98,6 +109,9 @@ export function HomeView() {
 
       {/* FEATURED DEPARTURES — trending strip */}
       <FeaturedBoard />
+
+      {/* RECENTLY VIEWED — history trail */}
+      <RecentlyViewed posts={recent} onClear={clearRecent} />
 
       {/* SEARCH + FILTER BAR */}
       <div className="display-panel p-4">
@@ -144,9 +158,33 @@ export function HomeView() {
             ))}
           </div>
         </div>
+        {/* Tag cloud */}
+        {tags.length > 0 && (
+          <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[#2a2a2a] flex-wrap">
+            <span className="text-[0.55rem] tracking-[0.25em] text-amber-dim uppercase shrink-0">TAGS</span>
+            <button
+              onClick={() => setActiveTag('')}
+              className={`flap-button !px-2 !py-1 text-[0.55rem] uppercase tracking-widest ${
+                !activeTag ? '!bg-[#241d0a] !text-[#f5c265] !border-[#5a4a20]' : ''
+              }`}
+            >
+              ALL
+            </button>
+            {tags.slice(0, 12).map((t) => (
+              <button
+                key={t.name}
+                onClick={() => setActiveTag(activeTag === t.name ? '' : t.name)}
+                className={`flap-button !px-2 !py-1 text-[0.55rem] uppercase tracking-widest inline-flex items-center gap-1 ${
+                  activeTag === t.name ? '!bg-[#241d0a] !text-[#f5c265] !border-[#5a4a20]' : ''
+                }`}
+              >
+                {t.name}
+                <span className="text-amber-dim text-[0.5rem]">{t.count}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-
-      {/* POST GRID */}
       <div>
         <BoardRowLabel
           label={sort === 'newest' ? 'RECENT DEPARTURES' : sort === 'liked' ? 'TOP ENDORSED' : 'MOST NOTED'}

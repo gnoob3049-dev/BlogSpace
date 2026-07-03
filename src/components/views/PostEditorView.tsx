@@ -23,6 +23,7 @@ export function PostEditorView({ postId }: { postId?: string }) {
 
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState('Tech')
+  const [tags, setTags] = useState('')
   const [coverImage, setCoverImage] = useState('')
   const [content, setContent] = useState('')
   const [saving, setSaving] = useState(false)
@@ -41,6 +42,7 @@ export function PostEditorView({ postId }: { postId?: string }) {
         if (!active) return
         setTitle(res.post.title)
         setCategory(res.post.category)
+        setTags(res.post.tags ?? '')
         setCoverImage(res.post.coverImage ?? '')
         setContent(res.post.content)
       } catch {
@@ -83,6 +85,7 @@ export function PostEditorView({ postId }: { postId?: string }) {
           title: title.trim(),
           content: content.trim(),
           category,
+          tags: tags.trim(),
           coverImage: coverImage.trim(),
         })
         saved = res.post
@@ -92,6 +95,7 @@ export function PostEditorView({ postId }: { postId?: string }) {
           title: title.trim(),
           content: content.trim(),
           category,
+          tags: tags.trim() || undefined,
           coverImage: coverImage.trim() || undefined,
         })
         saved = res.post
@@ -168,6 +172,20 @@ export function PostEditorView({ postId }: { postId?: string }) {
                 type="url"
               />
             </div>
+          </div>
+
+          {/* Tags */}
+          <div>
+            <SolariLabel>Tags (comma-separated)</SolariLabel>
+            <SolariInput
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+              placeholder="hardware, analog, design"
+              maxLength={200}
+            />
+            <p className="text-amber-dim text-[0.55rem] tracking-widest mt-1">
+              ADD KEYWORDS TO HELP TRAVELLERS FIND THIS DEPARTURE
+            </p>
           </div>
 
           {/* Cover preview */}

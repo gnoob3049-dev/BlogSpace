@@ -16,6 +16,7 @@ import { BookmarkButton } from '@/components/solari/BookmarkButton'
 import { FollowButton } from '@/components/solari/FollowButton'
 import { ReadingProgress } from '@/components/solari/ReadingProgress'
 import { RelatedPosts } from '@/components/solari/RelatedPosts'
+import { useRecentlyViewed } from '@/hooks/use-recently-viewed'
 import { toast } from 'sonner'
 import { ArrowLeft, Clock, MessageSquare, Trash2, PenLine, Send, BookOpen, Check, X } from 'lucide-react'
 import { dateBoard, readingTime } from '@/lib/format'
@@ -23,6 +24,7 @@ import { dateBoard, readingTime } from '@/lib/format'
 export function PostDetailView({ id }: { id: string }) {
   const { navigate } = useRouter()
   const { user } = useAuth()
+  const { addRecent } = useRecentlyViewed()
   const [post, setPost] = useState<PostWithComments | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -47,6 +49,19 @@ export function PostDetailView({ id }: { id: string }) {
   useEffect(() => {
     load()
   }, [load])
+
+  // Track recently viewed when post loads
+  useEffect(() => {
+    if (post) {
+      addRecent({
+        id: post.id,
+        title: post.title,
+        category: post.category,
+        coverImage: post.coverImage,
+        authorName: post.author.name,
+      })
+    }
+  }, [post, addRecent])
 
   const handleComment = async () => {
     if (!user) {

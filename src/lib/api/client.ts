@@ -26,6 +26,7 @@ export type Post = {
   title: string
   content: string
   category: string
+  tags?: string | null
   coverImage: string | null
   authorId: string
   createdAt: string
@@ -74,12 +75,13 @@ export const api = {
   me: () => req<{ user: SessionUser | null }>('/api/auth/me'),
 
   // POSTS
-  listPosts: (params: { page?: number; limit?: number; search?: string; category?: string; sort?: 'newest' | 'liked' | 'commented' } = {}) => {
+  listPosts: (params: { page?: number; limit?: number; search?: string; category?: string; tag?: string; sort?: 'newest' | 'liked' | 'commented' } = {}) => {
     const q = new URLSearchParams()
     if (params.page) q.set('page', String(params.page))
     if (params.limit) q.set('limit', String(params.limit))
     if (params.search) q.set('search', params.search)
     if (params.category) q.set('category', params.category)
+    if (params.tag) q.set('tag', params.tag)
     if (params.sort) q.set('sort', params.sort)
     return req<{ posts: Post[]; total: number; page: number; limit: number; hasMore: boolean }>(
       `/api/posts?${q.toString()}`,
@@ -87,9 +89,9 @@ export const api = {
   },
   getPost: (id: string) =>
     req<{ post: PostWithComments }>(`/api/posts/${id}`),
-  createPost: (body: { title: string; content: string; category: string; coverImage?: string }) =>
+  createPost: (body: { title: string; content: string; category: string; tags?: string; coverImage?: string }) =>
     req<{ post: Post }>('/api/posts', { method: 'POST', body: JSON.stringify(body) }),
-  updatePost: (id: string, body: Partial<{ title: string; content: string; category: string; coverImage: string }>) =>
+  updatePost: (id: string, body: Partial<{ title: string; content: string; category: string; tags: string; coverImage: string }>) =>
     req<{ post: Post }>(`/api/posts/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   deletePost: (id: string) =>
     req<{ ok: true }>(`/api/posts/${id}`, { method: 'DELETE' }),
@@ -97,6 +99,10 @@ export const api = {
     req<{ author: SessionUser; posts: Post[] }>(`/api/posts/author/${userId}`),
   featuredPosts: () =>
     req<{ posts: Post[] }>(`/api/posts/featured`),
+  listTags: () =>
+    req<{ tags: { name: string; count: number }[] }>(`/api/posts/tags`),
+  authorStats: () =>
+    req<{ stats: { totalPosts: number; totalLikes: number; totalComments: number; totalBookmarks: number; followers: number }; topPosts: Array<{ id: string; title: string; category: string; coverImage: string | null; createdAt: string; likes: number; comments: number; bookmarks: number; score: number }>; categoryStats: Record<string, { posts: number; likes: number }> }>(`/api/author/stats`),
   toggleLike: (id: string) =>
     req<{ liked: boolean; count: number }>(`/api/posts/${id}/like`, { method: 'POST' }),
   relatedPosts: (id: string) =>

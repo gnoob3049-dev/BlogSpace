@@ -13,6 +13,7 @@ const LABELS: Record<string, string> = {
   admin: 'CONTROL TOWER',
   profile: 'YOUR TICKET',
   bookmarks: 'SAVED LIST',
+  dashboard: 'ENGAGEMENT',
 }
 
 /**

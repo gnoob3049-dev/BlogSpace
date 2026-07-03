@@ -7,6 +7,7 @@ const updateSchema = z.object({
   title: z.string().min(3).optional(),
   content: z.string().min(10).optional(),
   category: z.string().min(1).optional(),
+  tags: z.string().optional().or(z.literal('')).or(z.null()),
   coverImage: z.string().url().optional().or(z.literal('')).or(z.null()),
 })
 
@@ -94,6 +95,7 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string 
   if (parsed.data.title !== undefined) data.title = parsed.data.title
   if (parsed.data.content !== undefined) data.content = parsed.data.content
   if (parsed.data.category !== undefined) data.category = parsed.data.category
+  if (parsed.data.tags !== undefined) data.tags = parsed.data.tags || null
   if (parsed.data.coverImage !== undefined) data.coverImage = parsed.data.coverImage || null
 
   const updated = await db.post.update({

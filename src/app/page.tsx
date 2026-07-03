@@ -7,6 +7,7 @@ import { Header } from '@/components/solari/Header'
 import { Footer } from '@/components/solari/Footer'
 import { BoardTicker } from '@/components/solari/BoardTicker'
 import { BoardingTransition } from '@/components/solari/BoardingTransition'
+import { ScrollToTop } from '@/components/solari/ScrollToTop'
 import { HomeView } from '@/components/views/HomeView'
 import { PostDetailView } from '@/components/views/PostDetailView'
 import { PostEditorView } from '@/components/views/PostEditorView'
@@ -16,6 +17,7 @@ import { RegisterView } from '@/components/views/RegisterView'
 import { AdminDashboardView } from '@/components/views/AdminDashboardView'
 import { ProfileView } from '@/components/views/ProfileView'
 import { BookmarksView } from '@/components/views/BookmarksView'
+import { AuthorDashboardView } from '@/components/views/AuthorDashboardView'
 
 export default function Home() {
   const { route } = useRouter()
@@ -30,7 +32,7 @@ export default function Home() {
   useEffect(() => {
     if (!hydrated) return
     const user = useAuth.getState().user
-    if ((route.name === 'write' || route.name === 'admin' || route.name === 'profile' || route.name === 'bookmarks') && !user) {
+    if ((route.name === 'write' || route.name === 'admin' || route.name === 'profile' || route.name === 'bookmarks' || route.name === 'dashboard') && !user) {
       useRouter.getState().navigate({ name: 'login' })
     }
   }, [route, hydrated])
@@ -57,6 +59,7 @@ export default function Home() {
           </div>
         </main>
         <Footer />
+        <ScrollToTop />
       </div>
     </div>
   )
@@ -84,6 +87,8 @@ function RouteView({ route }: { route: Route }) {
       return <ProfileView />
     case 'bookmarks':
       return <BookmarksView />
+    case 'dashboard':
+      return <AuthorDashboardView />
     default:
       return <HomeView />
   }

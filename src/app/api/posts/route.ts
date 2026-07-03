@@ -7,6 +7,7 @@ const createSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
   content: z.string().min(10, 'Content must be at least 10 characters'),
   category: z.string().min(1, 'Category required'),
+  tags: z.string().optional().or(z.literal('')),
   coverImage: z.string().url('Cover image must be a valid URL').optional().or(z.literal('')),
 })
 
@@ -17,11 +18,13 @@ export async function GET(req: NextRequest) {
   const limit = Math.min(50, Math.max(1, Number(searchParams.get('limit') ?? '6')))
   const search = searchParams.get('search')?.trim() ?? ''
   const category = searchParams.get('category')?.trim() ?? ''
+  const tag = searchParams.get('tag')?.trim() ?? ''
   const sort = (searchParams.get('sort') ?? 'newest') as 'newest' | 'liked' | 'commented'
 
   const where: Record<string, unknown> = {}
   if (search) where.title = { contains: search }
   if (category && category !== 'All') where.category = category
+  if (tag) where.tags = { contains: tag }
 
   const session = await getSession()
 
@@ -112,13 +115,14 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     )
   }
-  const { title, content, category, coverImage } = parsed.data
+  const { title, content, category, tags, coverImage } = parsed.data
 
   const post = await db.post.create({
     data: {
       title,
       content,
       category,
+      tags: tags || null,
       coverImage: coverImage || null,
       authorId: session.id,
     },
