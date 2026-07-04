@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 
 const STORAGE_KEY = 'blogspace_recently_viewed'
 const MAX_ITEMS = 6
@@ -16,16 +16,24 @@ export type RecentPost = {
 
 /** Hook to manage recently viewed posts in localStorage. */
 export function useRecentlyViewed() {
-  // lazy init from localStorage — avoids setState-in-effect lint error
-  const [recent, setRecent] = useState<RecentPost[]>(() => {
-    if (typeof window === 'undefined') return []
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      return raw ? JSON.parse(raw) : []
-    } catch {
-      return []
-    }
-  })
+  // Always start with empty array (server/client match).
+  // Load from localStorage in useEffect after mount.
+  const [recent, setRecent] = useState<RecentPost[]>([])
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    // Defer to avoid setState-in-effect cascading render lint
+    const raf = requestAnimationFrame(() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+        if (raw) setRecent(JSON.parse(raw))
+      } catch {
+        /* ignore */
+      }
+      setMounted(true)
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [])
 
   const addRecent = useCallback((post: Omit<RecentPost, 'viewedAt'>) => {
     setRecent((prev) => {
@@ -49,5 +57,5 @@ export function useRecentlyViewed() {
     }
   }, [])
 
-  return { recent, addRecent, clearRecent }
+  return { recent, addRecent, clearRecent, mounted }
 }
