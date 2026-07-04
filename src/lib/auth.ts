@@ -137,7 +137,7 @@ export async function ensureSeed() {
       title: 'The Quiet Logic of Split-Flap Displays',
       category: 'Tech',
       authorId: author1.id,
-      coverImage: 'https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=800&q=80',
+      coverImage: '/images/posts/split-flap-displays.jpg',
       content: `# The Quiet Logic of Split-Flap Displays
 
 Before the smooth glow of **LCD panels**, transit information arrived with a *mechanical clatter*. Each character was a physical flap, half-visible, spinning into place.
@@ -164,7 +164,7 @@ The next time you see one of these boards, listen. That flutter is a small machi
       title: 'Morning Rituals at Platform 9',
       category: 'Lifestyle',
       authorId: author3.id,
-      coverImage: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80',
+      coverImage: '/images/posts/morning-rituals.jpg',
       content: `# Morning Rituals at Platform 9
 
 There is a particular kind of **quiet** that lives in a train station at 5:47 AM.
@@ -185,7 +185,7 @@ This is not productivity. This is *presence*. The station asks nothing of you ex
       title: 'Learning to Read the Board',
       category: 'Education',
       authorId: author2.id,
-      coverImage: 'https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?w=800&q=80',
+      coverImage: '/images/posts/reading-the-board.jpg',
       content: `# Learning to Read the Board
 
 A departure board is a **data structure** made physical. Let's decode it.
@@ -213,7 +213,7 @@ That is the whole art: **filter signal from mechanical noise**.`,
       title: 'Hashing, Salting, and the Cryptography of Tickets',
       category: 'Tech',
       authorId: author1.id,
-      coverImage: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&q=80',
+      coverImage: '/images/posts/cryptography.jpg',
       content: `# Hashing, Salting, and the Cryptography of Tickets
 
 Every ticket has a number. Every number, a secret.
@@ -240,7 +240,7 @@ Store the hash, never the password. Verify by re-hashing the input and comparing
       title: 'The Architecture of a Terminal',
       category: 'Tech',
       authorId: author2.id,
-      coverImage: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&q=80',
+      coverImage: '/images/posts/terminal-architecture.jpg',
       content: `# The Architecture of a Terminal
 
 A great terminal is a **flow system**. People arrive, sort themselves, and depart — ideally without collision.
@@ -261,7 +261,7 @@ The next time you move through a station, notice where you speed up and where yo
       title: 'Slow Coffee and the 6:14 to Kanazawa',
       category: 'Lifestyle',
       authorId: author3.id,
-      coverImage: 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=800&q=80',
+      coverImage: '/images/posts/slow-coffee.jpg',
       content: `# Slow Coffee and the 6:14 to Kanazawa
 
 The 6:14 does not wait. But the minutes before it — those are yours.
@@ -281,7 +281,7 @@ There is a particular flavour to coffee drunk while *anticipating departure*. It
       title: 'A Field Guide to Delay Codes',
       category: 'Education',
       authorId: author2.id,
-      coverImage: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=800&q=80',
+      coverImage: '/images/posts/delay-codes.jpg',
       content: `# A Field Guide to Delay Codes
 
 Every "DELAYED" on the board hides a story. Here are the common ones.
@@ -308,7 +308,7 @@ Learn the codes and the board becomes a narrative, not just a schedule.`,
       title: 'Designing for the Midnight Traveller',
       category: 'Tech',
       authorId: author2.id,
-      coverImage: 'https://images.unsplash.com/photo-1517022812141-23620dba5c23?w=800&q=80',
+      coverImage: '/images/posts/midnight-traveller.jpg',
       content: `# Designing for the Midnight Traveller
 
 At 1 AM the terminal is nearly empty. The board glows amber. This is the *edge case* most designers forget.
