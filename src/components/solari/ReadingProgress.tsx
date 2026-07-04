@@ -16,7 +16,7 @@ export function ReadingProgress() {
   // collect heading positions after mount + on resize
   useEffect(() => {
     const collect = () => {
-      const headings = document.querySelectorAll('.prose-solari h1[id], .prose-solari h2[id], .prose-solari h3[id]')
+      const headings = document.querySelectorAll('.prose-premium h1[id], .prose-premium h2[id], .prose-premium h3[id]')
       const docHeight = document.documentElement.scrollHeight - window.innerHeight
       const markers: SectionMarker[] = []
       headings.forEach((h) => {

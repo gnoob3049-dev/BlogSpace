@@ -4,12 +4,11 @@ import { useState } from 'react'
 import { api } from '@/lib/api/client'
 import { useAuth } from '@/store/auth'
 import { useRouter } from '@/store/router'
-import { DisplayPanel, GrooveDivider, StatusDot } from '@/components/solari/DisplayPanel'
-import { FlapButton } from '@/components/solari/FlapButton'
-import { FlapText, FlapScramble } from '@/components/solari/FlapText'
-import { SolariInput, SolariLabel } from '@/components/solari/Inputs'
+import { GlassPanel } from '@/components/premium/GlassPanel'
+import { MagneticButton } from '@/components/premium/Magnetic'
+import { TextReveal, RevealOnScroll } from '@/components/premium/TextReveal'
 import { toast } from 'sonner'
-import { Loader2, UserPlus, BookOpen, PenLine } from 'lucide-react'
+import { Loader2, UserPlus, ArrowRight, BookOpen, PenLine } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export function RegisterView() {
@@ -37,97 +36,95 @@ export function RegisterView() {
   }
 
   return (
-    <div className="max-w-md mx-auto space-y-6">
-      <div className="text-center">
-        <div className="inline-flex digit-housing items-center justify-center w-14 h-14 mb-3">
-          <UserPlus className="w-7 h-7 text-[#e8a840]" />
-        </div>
-        <h1 className="text-2xl sm:text-3xl text-[#f5c265] text-amber-glow tracking-wide">
-          <FlapText text="ISSUE TICKET" stagger={40} />
-        </h1>
-        <p className="text-amber-dim text-[0.65rem] tracking-[0.25em] uppercase mt-2">
-          <FlapScramble text="OBTAIN YOUR BOARDING PASS" duration={1100} />
-        </p>
-      </div>
-
-      <DisplayPanel glow className="p-6 sm:p-8">
-        <form onSubmit={submit} className="space-y-4 relative z-10">
-          <div>
-            <SolariLabel>Name</SolariLabel>
-            <SolariInput
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="YOUR NAME"
-              required
-              minLength={2}
-            />
-          </div>
-          <div>
-            <SolariLabel>Email</SolariLabel>
-            <SolariInput
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@station.io"
-              autoComplete="email"
-              required
-            />
-          </div>
-          <div>
-            <SolariLabel>Password</SolariLabel>
-            <SolariInput
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="MIN 6 CHARACTERS"
-              autoComplete="new-password"
-              required
-              minLength={6}
-            />
-          </div>
-
-          <GrooveDivider className="!my-5" />
-
-          {/* Role selector */}
-          <div>
-            <SolariLabel>Passenger Class</SolariLabel>
-            <div className="grid grid-cols-2 gap-2">
-              <RoleOption
-                active={role === 'reader'}
-                onClick={() => setRole('reader')}
-                icon={<BookOpen className="w-4 h-4" />}
-                label="READER"
-                desc="Read & comment"
-              />
-              <RoleOption
-                active={role === 'author'}
-                onClick={() => setRole('author')}
-                icon={<PenLine className="w-4 h-4" />}
-                label="AUTHOR"
-                desc="Write posts"
-              />
+    <div className="min-h-[80vh] flex items-center justify-center px-4 py-16">
+      <div className="w-full max-w-md">
+        <RevealOnScroll>
+          <div className="text-center mb-10">
+            <div className="inline-flex w-14 h-14 rounded-2xl glass-panel items-center justify-center mb-6">
+              <UserPlus className="w-6 h-6 text-[#6ee7b7]" />
             </div>
+            <h1 className="text-4xl font-bold tracking-tight text-[#e8e6e1] mb-3">
+              <TextReveal text="Join the journey" stagger={30} />
+            </h1>
+            <p className="text-[#8a8884] text-sm">Create your account and start exploring</p>
           </div>
+        </RevealOnScroll>
 
-          <GrooveDivider className="!my-5" />
+        <RevealOnScroll delay={100}>
+          <GlassPanel className="p-8">
+            <form onSubmit={submit} className="space-y-5">
+              <div>
+                <label className="premium-label">Name</label>
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your name"
+                  className="premium-input"
+                  required
+                  minLength={2}
+                />
+              </div>
+              <div>
+                <label className="premium-label">Email</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="premium-input"
+                  required
+                />
+              </div>
+              <div>
+                <label className="premium-label">Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Min 6 characters"
+                  className="premium-input"
+                  required
+                  minLength={6}
+                />
+              </div>
 
-          <FlapButton type="submit" variant="accent" size="lg" className="w-full" disabled={busy}>
-            {busy ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" /> ISSUING...
-              </>
-            ) : (
-              <>OBTAIN TICKET</>
-            )}
-          </FlapButton>
-        </form>
-      </DisplayPanel>
+              <div>
+                <label className="premium-label">Choose your role</label>
+                <div className="grid grid-cols-2 gap-3">
+                  <RoleOption
+                    active={role === 'reader'}
+                    onClick={() => setRole('reader')}
+                    icon={<BookOpen className="w-4 h-4" />}
+                    label="Reader"
+                    desc="Read & comment"
+                  />
+                  <RoleOption
+                    active={role === 'author'}
+                    onClick={() => setRole('author')}
+                    icon={<PenLine className="w-4 h-4" />}
+                    label="Author"
+                    desc="Write stories"
+                  />
+                </div>
+              </div>
 
-      <div className="text-center">
-        <p className="text-amber-dim text-xs tracking-widest mb-2">ALREADY HAVE A TICKET?</p>
-        <FlapButton variant="ghost" onClick={() => navigate({ name: 'login' })}>
-          PROCEED TO CHECK-IN
-        </FlapButton>
+              <MagneticButton type="submit" variant="accent" className="w-full !py-3" disabled={busy}>
+                {busy ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" /> Creating...</>
+                ) : (
+                  <>Create Account <ArrowRight className="w-4 h-4" /></>
+                )}
+              </MagneticButton>
+            </form>
+          </GlassPanel>
+        </RevealOnScroll>
+
+        <div className="text-center mt-8">
+          <p className="text-[#8a8884] text-sm mb-2">Already have an account?</p>
+          <MagneticButton variant="ghost" onClick={() => navigate({ name: 'login' })}>
+            Sign in
+          </MagneticButton>
+        </div>
       </div>
     </div>
   )
@@ -151,15 +148,17 @@ function RoleOption({
       type="button"
       onClick={onClick}
       className={cn(
-        'flap-button !flex-col !items-start !gap-1 !py-3 !px-3 text-left',
-        active && '!bg-[#241d0a] !text-[#f5c265] !border-[#5a4a20]',
+        'flex flex-col items-start gap-1.5 p-4 rounded-xl border transition-all text-left',
+        active
+          ? 'bg-white/[0.06] border-white/15 text-[#e8e6e1]'
+          : 'bg-transparent border-white/[0.06] text-[#8a8884] hover:border-white/10',
       )}
     >
-      <span className="inline-flex items-center gap-2 text-[0.7rem] tracking-widest">
+      <span className="flex items-center gap-2 text-sm font-medium">
         {icon}
         {label}
       </span>
-      <span className="text-[0.6rem] text-amber-dim tracking-wider normal-case">{desc}</span>
+      <span className="text-xs text-[#5a5854] normal-case">{desc}</span>
     </button>
   )
 }

@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
-import { Share_Tech_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 
-const techMono = Share_Tech_Mono({
-  variable: "--font-tech-mono",
-  weight: "400",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "BlogSpace — Solari Departure Board",
-  description: "A blog publishing platform rendered like a mechanical split-flap departure board. Warm amber, dark charcoal, analog soul.",
-  keywords: ["BlogSpace", "blog", "Solari", "split-flap", "departure board", "Next.js"],
-  authors: [{ name: "BlogSpace Terminal" }],
+  title: "BlogSpace — Spatial Publishing Platform",
+  description: "A premium blog publishing platform with immersive spatial design. Read, write, and explore stories in a dark, futuristic interface.",
+  keywords: ["BlogSpace", "blog", "publishing", "spatial", "premium", "Next.js"],
+  authors: [{ name: "BlogSpace" }],
   icons: {
     icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
   },
@@ -27,19 +27,19 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${techMono.variable} font-mono antialiased min-h-screen flex flex-col`}
+        className={`${inter.variable} font-sans antialiased min-h-screen flex flex-col`}
       >
         {children}
         <SonnerToaster
           position="top-center"
           toastOptions={{
             style: {
-              backgroundColor: '#141414',
-              border: '1px solid #4a3a16',
-              color: '#e8a840',
-              fontFamily: 'var(--font-tech-mono), monospace',
-              letterSpacing: '0.05em',
-              boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.85), 0 0 14px rgba(232,168,64,0.15)',
+              backgroundColor: 'rgba(12, 12, 12, 0.9)',
+              backdropFilter: 'blur(20px)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              color: '#e8e6e1',
+              fontFamily: 'var(--font-inter), sans-serif',
+              borderRadius: '0.75rem',
             },
           }}
         />

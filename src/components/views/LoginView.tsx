@@ -4,12 +4,11 @@ import { useState } from 'react'
 import { api } from '@/lib/api/client'
 import { useAuth } from '@/store/auth'
 import { useRouter } from '@/store/router'
-import { DisplayPanel, GrooveDivider, StatusDot } from '@/components/solari/DisplayPanel'
-import { FlapButton } from '@/components/solari/FlapButton'
-import { FlapText, FlapScramble } from '@/components/solari/FlapText'
-import { SolariInput, SolariLabel } from '@/components/solari/Inputs'
+import { GlassPanel } from '@/components/premium/GlassPanel'
+import { MagneticButton } from '@/components/premium/Magnetic'
+import { TextReveal, RevealOnScroll } from '@/components/premium/TextReveal'
 import { toast } from 'sonner'
-import { Loader2, LogIn, Train } from 'lucide-react'
+import { Loader2, LogIn, ArrowRight } from 'lucide-react'
 
 export function LoginView() {
   const { setUser } = useAuth()
@@ -39,76 +38,77 @@ export function LoginView() {
   }
 
   return (
-    <div className="max-w-md mx-auto space-y-6">
-      <div className="text-center">
-        <div className="inline-flex digit-housing items-center justify-center w-14 h-14 mb-3">
-          <LogIn className="w-7 h-7 text-[#e8a840]" />
-        </div>
-        <h1 className="text-2xl sm:text-3xl text-[#f5c265] text-amber-glow tracking-wide">
-          <FlapText text="CHECK IN" stagger={40} />
-        </h1>
-        <p className="text-amber-dim text-[0.65rem] tracking-[0.25em] uppercase mt-2">
-          <FlapScramble text="PRESENT YOUR CREDENTIALS" duration={1100} />
-        </p>
-      </div>
-
-      <DisplayPanel glow className="p-6 sm:p-8">
-        <form onSubmit={submit} className="space-y-4 relative z-10">
-          <div>
-            <SolariLabel>Email</SolariLabel>
-            <SolariInput
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@station.io"
-              autoComplete="email"
-              required
-            />
+    <div className="min-h-[80vh] flex items-center justify-center px-4 py-16">
+      <div className="w-full max-w-md">
+        <RevealOnScroll>
+          <div className="text-center mb-10">
+            <div className="inline-flex w-14 h-14 rounded-2xl glass-panel items-center justify-center mb-6">
+              <LogIn className="w-6 h-6 text-[#6ee7b7]" />
+            </div>
+            <h1 className="text-4xl font-bold tracking-tight text-[#e8e6e1] mb-3">
+              <TextReveal text="Welcome back" stagger={30} />
+            </h1>
+            <p className="text-[#8a8884] text-sm">Sign in to continue your journey</p>
           </div>
-          <div>
-            <SolariLabel>Password</SolariLabel>
-            <SolariInput
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              autoComplete="current-password"
-              required
-            />
+        </RevealOnScroll>
+
+        <RevealOnScroll delay={100}>
+          <GlassPanel className="p-8">
+            <form onSubmit={submit} className="space-y-5">
+              <div>
+                <label className="premium-label">Email</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="premium-input"
+                  required
+                />
+              </div>
+              <div>
+                <label className="premium-label">Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="premium-input"
+                  required
+                />
+              </div>
+              <MagneticButton type="submit" variant="accent" className="w-full !py-3" disabled={busy}>
+                {busy ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" /> Signing in...</>
+                ) : (
+                  <>Sign In <ArrowRight className="w-4 h-4" /></>
+                )}
+              </MagneticButton>
+            </form>
+          </GlassPanel>
+        </RevealOnScroll>
+
+        {/* Demo accounts */}
+        <RevealOnScroll delay={200}>
+          <div className="mt-6">
+            <div className="flex items-center gap-3 mb-3">
+              <span className="text-[0.6rem] tracking-[0.15em] uppercase text-[#8a8884]">Demo accounts</span>
+              <div className="flex-1 h-px bg-white/[0.06]" />
+            </div>
+            <div className="space-y-2">
+              <DemoRow label="Admin" email="admin@blogspace.io" pw="admin123" onClick={() => demo('admin@blogspace.io', 'admin123')} />
+              <DemoRow label="Author" email="ada@blogspace.io" pw="author123" onClick={() => demo('ada@blogspace.io', 'author123')} />
+              <DemoRow label="Reader" email="reader@blogspace.io" pw="reader123" onClick={() => demo('reader@blogspace.io', 'reader123')} />
+            </div>
           </div>
-          <GrooveDivider className="!my-5" />
-          <FlapButton type="submit" variant="accent" size="lg" className="w-full" disabled={busy}>
-            {busy ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" /> CHECKING IN...
-              </>
-            ) : (
-              <>
-                <Train className="w-4 h-4" /> BOARD
-              </>
-            )}
-          </FlapButton>
-        </form>
-      </DisplayPanel>
+        </RevealOnScroll>
 
-      {/* Demo accounts */}
-      <DisplayPanel className="p-5">
-        <div className="flex items-center gap-3 mb-3">
-          <StatusDot label="DEMO TICKETS" />
-          <div className="flex-1 groove-divider" />
+        <div className="text-center mt-8">
+          <p className="text-[#8a8884] text-sm mb-2">No account yet?</p>
+          <MagneticButton variant="ghost" onClick={() => navigate({ name: 'register' })}>
+            Create account
+          </MagneticButton>
         </div>
-        <div className="space-y-2 text-xs">
-          <DemoRow label="ADMIN" email="admin@blogspace.io" pw="admin123" onClick={() => demo('admin@blogspace.io', 'admin123')} />
-          <DemoRow label="AUTHOR" email="ada@blogspace.io" pw="author123" onClick={() => demo('ada@blogspace.io', 'author123')} />
-          <DemoRow label="READER" email="reader@blogspace.io" pw="reader123" onClick={() => demo('reader@blogspace.io', 'reader123')} />
-        </div>
-      </DisplayPanel>
-
-      <div className="text-center">
-        <p className="text-amber-dim text-xs tracking-widest mb-2">NO TICKET YET?</p>
-        <FlapButton variant="ghost" onClick={() => navigate({ name: 'register' })}>
-          REGISTER FOR A BOARDING PASS
-        </FlapButton>
       </div>
     </div>
   )
@@ -118,13 +118,13 @@ function DemoRow({ label, email, pw, onClick }: { label: string; email: string; 
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center justify-between gap-2 p-2 border border-[#2a2a2a] hover:border-[#4a3a16] hover:bg-[#1c1c1c] transition-colors text-left"
+      className="w-full flex items-center justify-between gap-2 p-3 rounded-xl border border-white/[0.06] hover:border-white/15 hover:bg-white/[0.03] transition-all text-left group"
     >
-      <span className="flex items-center gap-2">
-        <span className="category-tag">{label}</span>
-        <span className="text-[#8a6a28] text-[0.7rem]">{email}</span>
-      </span>
-      <span className="text-[#5a4a20] text-[0.65rem] tracking-widest">{pw}</span>
+      <div className="flex items-center gap-3">
+        <span className="tag-premium">{label}</span>
+        <span className="text-[#8a8884] text-xs">{email}</span>
+      </div>
+      <span className="text-[#5a5854] text-xs group-hover:text-[#8a8884] transition-colors">{pw}</span>
     </button>
   )
 }

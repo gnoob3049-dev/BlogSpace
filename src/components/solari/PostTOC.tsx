@@ -38,7 +38,7 @@ export function PostTOC({ markdown }: { markdown: string }) {
   useEffect(() => {
     if (headings.length === 0) return
     const onScroll = () => {
-      const prose = document.querySelector('.prose-solari')
+      const prose = document.querySelector('.prose-premium')
       if (!prose) return
       const proseRect = prose.getBoundingClientRect()
       // find the heading whose top is closest to ~120px from viewport top

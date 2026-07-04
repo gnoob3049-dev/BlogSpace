@@ -917,3 +917,99 @@ Unresolved issues / risks:
   notifications on comment replies, dark/light toggle, post reading history
   page, author analytics charts, and a "farewell" / archive page for old
   posts.
+
+---
+
+Task ID: 19 (UI overhaul — premium spatial redesign)
+Agent: main (Z.ai Code)
+Task: Complete UI redesign with premium, Awwwards-inspired spatial design
+system — dark futuristic, glassmorphism, custom cursor, text reveals,
+magnetic hover, parallax, oversized typography.
+
+Work Log:
+- COMPLETE REWRITE of globals.css:
+  - New color palette: deep black #060606 bg, off-white #e8e6e1 text,
+    soft grey #8a8884 muted, green #6ee7b7 + purple #a78bfa + blue
+    #60a5fa accent gradients
+  - Glassmorphism system: `.glass-panel` (rgba white 4% + blur 24px +
+    saturate 160% + 1px white/8% border + gradient sheen overlay),
+    `.glass-nav` (stronger blur for floating nav)
+  - Thin hairline borders (1px white/6%)
+  - Ambient glow: 4-color radial gradient background (green/purple/
+    blue/pink at low opacity) + floating gradient orbs (animated float)
+  - Custom cursor styles: 6px dot (mix-blend-mode: difference) + 36px
+    hollow ring with spring physics, morphs to 64px filled on hover
+  - Text reveal animations: word-by-word slide-up, fade-in-up, scale-in,
+    RevealOnScroll with IntersectionObserver
+  - Magnetic hover: `.magnetic` class with transform transition
+  - Premium button: glassmorphic pill with gradient sheen, accent variant
+    with green-blue gradient + glow shadow
+  - Premium input: glassmorphic with green focus glow
+  - Post card premium: glass with cover image zoom on hover, gradient
+    border glow on hover, staggered entrance animation
+  - Prose styling: premium article reading with emerald accents, rounded
+    code blocks, glassmorphic tables
+  - Print stylesheet, reduced-motion support, mobile nav improvements
+  - Compatibility layer: maps old Solari class names (display-panel,
+    flap-button, category-tag, etc.) to new premium styling so all
+    existing components render correctly
+
+- Updated layout.tsx: Inter font (300-700 weights) replacing Share Tech
+  Mono, premium Sonner toaster styling
+
+- New premium components:
+  - `CustomCursor`: dot + ring with rAF spring physics, mix-blend-mode
+    difference, morphs on hover over clickable elements
+  - `TextReveal`: word-by-word slide-up animation triggered on viewport
+    entry via IntersectionObserver
+  - `RevealOnScroll`: fade + slide-up wrapper with stagger delay support
+  - `Magnetic`: wrapper with cursor-following transform + spring back
+  - `MagneticButton`: premium glass button with magnetic hover
+  - `GlassPanel`: frosted glass container with optional glow
+  - `PremiumPostCard`: glass card with cover zoom, gradient border glow,
+    staggered entrance, arrow icon on hover
+  - `PremiumPostCardSkeleton`: shimmer skeleton
+  - `Header`: glassmorphic floating nav with scroll-aware blur, magnetic
+    nav items, train logo with gradient overlay
+  - `Footer`: glass nav border with links + status indicator
+
+- Rebuilt HomeView: oversized hero (clamp 3-7rem), "Stories leaving daily"
+  with TextReveal, parallax scroll on hero, stats row, scroll indicator,
+  streak badge, featured board, trending widget, word of day, recently
+  viewed, search/filter bar with glass panel, post grid with premium
+  cards, load more, activity feed
+
+- Rebuilt LoginView & RegisterView: centered glass form with TextReveal
+  heading, premium inputs, role selector cards, demo account buttons
+
+- Updated page.tsx: custom cursor, ambient glow, floating gradient orbs,
+  noise texture overlay
+
+Verification (agent-browser):
+- Custom cursor: 1 dot + 1 ring element present ✓
+- Glass panels: 15 glassmorphic elements rendered ✓
+- Magnetic hover: 8 magnetic elements ✓
+- Text reveals: 33 transition elements ✓
+- Hero text: "Stories leaving daily" with oversized typography ✓
+- 0 console/runtime errors ✓
+- Lint: 0 errors, 14 cosmetic warnings ✓
+- VLM rated premium quality 8/10, confirmed dark futuristic feel +
+  oversized hero typography ✓
+
+Stage Summary:
+- Complete UI redesign from Solari/split-flap to premium spatial design
+- All existing functionality preserved (blog CRUD, auth, comments,
+  reactions, bookmarks, follows, likes, tags, series, leaderboard,
+  activity feed, search, sorting, trending, etc.)
+- New design system: deep black bg, glassmorphism, Inter font, custom
+  cursor, text reveal animations, magnetic hover, gradient orbs,
+  oversized typography, thin refined borders, premium inputs/buttons
+- Dev server stable.
+
+Unresolved issues / risks:
+- backdrop-filter blur effects are subtle in static screenshots but
+  render correctly in interactive browser (confirmed via agent-browser)
+- Recommended next: update remaining views (PostDetailView, AdminDashboard,
+  ProfileView, etc.) to use new premium components directly instead of
+  compatibility layer, add scroll-triggered parallax on post images,
+  and implement Lenis-style smooth scrolling.

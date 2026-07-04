@@ -253,7 +253,7 @@ export function PostDetailView({ id }: { id: string }) {
       {/* Markdown body + TOC sidebar */}
       <div className="flex gap-6">
         <DisplayPanel className="p-5 sm:p-10 flex-1 min-w-0">
-          <div className="prose prose-solari max-w-none">
+          <div className="prose-premium max-w-none">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={{

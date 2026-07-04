@@ -213,7 +213,7 @@ export function PostEditorView({ postId }: { postId?: string }) {
             </div>
             {showPreview ? (
               <DisplayPanel className="p-5 min-h-[320px]">
-                <div className="prose prose-solari max-w-none">
+                <div className="prose-premium max-w-none">
                   <ReactMarkdown remarkPlugins={[remarkGfm]}>{content || '*Nothing to preview yet.*'}</ReactMarkdown>
                 </div>
               </DisplayPanel>
